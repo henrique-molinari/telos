@@ -1,0 +1,65 @@
+# Telos: PostgreSQL + motor oficial da Receita + backend (que serve a página única).
+# Uso (a partir da raiz do repositório):
+#   cp infra/.env.example infra/.env   # e preencha os valores
+#   docker compose --env-file infra/.env -f infra/docker-compose.yml up --build
+# Só o backend (127.0.0.1:TELOS_PORT) e a porta de depuração do motor (127.0.0.1:ENGINE_DEBUG_PORT) são publicados,
+# sempre em 127.0.0.1. O PostgreSQL não é publicado.
+name: telos
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB em infra/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER em infra/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD em infra/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  engine:
+    build:
+      context: ../engine
+      args:
+        ENGINE_TAG: ${ENGINE_TAG:-1.7.2}
+        ENGINE_COMMIT: ${ENGINE_COMMIT:-32df7196356e81f2df08e6023fc2b6dbc48036d3}
+    image: telos-engine:${ENGINE_TAG:-1.7.2}
+    restart: unless-stopped
+    # Depuração: Swagger do motor em http://127.0.0.1:${ENGINE_DEBUG_PORT}/api/swagger-ui.html
+    ports:
+      - "127.0.0.1:${ENGINE_DEBUG_PORT:-8081}:8080"
+    # O healthcheck vem da imagem (curl em http://127.0.0.1:9101/health, porta de gestão do motor).
+    networks: [internal]
+
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: telos-backend:dev
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      engine:
+        condition: service_healthy
+    environment:
+      TELOS_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      TELOS_DB_USER: ${POSTGRES_USER}
+      TELOS_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      TELOS_ENGINE_BASE_URL: http://engine:8080/api/calculadora
+      TELOS_DATA_ENCRYPTION_KEY: ${TELOS_DATA_ENCRYPTION_KEY:?defina TELOS_DATA_ENCRYPTION_KEY em infra/.env}
+    ports:
+      - "127.0.0.1:${TELOS_PORT:-8080}:8080"
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  pgdata:
