@@ -1,0 +1,38 @@
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / frontend
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.log
+
+# Java (backend e motor oficial)
+target/
+*.class
+*.jar
+.gradle/
+
+# Banco de dados e dados locais
+*.sqlite
+*.db
+pgdata/
+data/local/
+dumps/
+*.dump
+
+# Docker
+docker-compose.override.yml
+
+# Editores e sistema
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
