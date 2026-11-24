@@ -1,6 +1,6 @@
 # Fixtures golden
 
-Respostas reais do motor oficial da Receita Federal (Regime Regular, tag 1.7.2, commit 32df7196356e81f2df08e6023fc2b6dbc48036d3, banco V0073 de 2026-11-09), capturadas em 24/11/2026 executando a imagem `telos-engine:1.7.2` construída por `engine/Dockerfile`.
+Respostas reais do motor oficial da Receita Federal (Regime Regular, tag 1.7.2, commit 32df7196356e81f2df08e6023fc2b6dbc48036d3, banco V0073 de 2026-11-09), capturadas em 23/11/2026 (horário de Brasília) executando a imagem `telos-engine:1.7.2` construída por `engine/Dockerfile`.
 
 | Arquivo | Origem |
 |---|---|
