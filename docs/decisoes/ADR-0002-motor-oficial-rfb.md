@@ -1,6 +1,6 @@
 # ADR-0002: Integração com o motor de cálculo oficial da Receita
 
-- **Status:** proposta (confirmar no marco M0, depois de executar o motor)
+- **Status:** proposta; execução do motor confirmada em 23/11/2026 (ver Atualização)
 - **Data:** 23/11/2026
 
 ## Contexto
@@ -39,3 +39,15 @@ A Receita Federal publicou, sob licença MIT, os motores de cálculo da Reforma 
 - Se o motor não cobrir um caso (`NAO_IMPLEMENTADO`), a Telos documenta a limitação e não cria regra própria sem novo ADR.
 - Licença MIT: manter o aviso "Copyright (c) 2026 Receita Federal do Brasil" e o texto da licença junto ao motor.
 - No marco M0, executar o motor e atualizar este ADR com o que foi confirmado (portas, tempo de inicialização, consumo de memória, versão do endpoint `/versao`).
+
+## Atualização de 23/11/2026: o que foi confirmado executando o motor
+
+Detalhes e exemplo real em [`docs/API_MOTOR.md`](../API_MOTOR.md).
+
+- A imagem é construída por `engine/Dockerfile` (Eclipse Temurin 25, base `noble`), clona a tag 1.7.2, **confere o commit** `32df7196356e81f2df08e6023fc2b6dbc48036d3` (o build falha se a tag apontar para outro), gera o SQLite com o Flyway do motor e roda com o perfil `offline`. Licença MIT copiada para a imagem. Os testes do motor não rodam no build.
+- Porta da API 8080, caminho base `/api/calculadora`; porta de gestão 9101 com `/health` (healthcheck). **O endpoint de versão é `GET /api/calculadora/dados-abertos/versao`** (não `/versao`): devolve `versaoApp` 1.7.2, `versaoDb` V0073 e `dataVersaoDb` 2026-11-09, que a Telos usa como data de referência.
+- Inicialização cerca de 23 s, memória em repouso cerca de 530 MiB, imagem de 643 MB.
+- O OpenAPI do motor declara valores de saída como `number`, mas a resposta real traz **strings**. O `Content-Type` não traz charset (corpo em UTF-8).
+- Alíquotas: 2026 sem `aliquotasNominais` calcula como `CALCULADO` com as alíquotas de referência do motor; informar alíquotas em 2026 dá `REG-036`; 2027 sem alíquotas dá `REG-037`; 2027 com alíquotas dá `CALCULO_SIMULADO` e `x-warning-dados-simulados: 6`.
+- O motor faz uma consulta de versão "ONLINE" na inicialização (inferido do log e da configuração `versao.url`); comportamento sem internet **NÃO VERIFICADO**.
+- Os testes golden (`EngineGoldenIT`) reproduzem os valores publicados em `docs/exemplos.md` da tag 1.7.2.
