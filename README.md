@@ -79,7 +79,7 @@ flowchart LR
 
 ## Funcionalidades
 
-Nenhuma funcionalidade está pronta ainda. A tabela mostra o plano; os marcos estão em [Status e roadmap](#status-e-roadmap).
+Está pronta a primeira fatia do M1 (cálculo de um item); o restante é plano. Os marcos estão em [Status e roadmap](#status-e-roadmap).
 
 | Funcionalidade | O que entrega | Marco |
 |---|---|---|
@@ -132,7 +132,7 @@ Stack inicial, **provisória** (decisões em [`docs/decisoes/`](docs/decisoes/))
 | Camada | Tecnologia |
 |---|---|
 | Backend | Java 25 e Spring Boot (Maven) |
-| Frontend | React e TypeScript (Vite) |
+| Frontend | Fase atual: uma página estática (HTML, CSS e JavaScript simples) servida pelo backend. React e TypeScript ficam adiados (ADR-0001) |
 | Banco de dados | PostgreSQL |
 | Motor de cálculo | Motor oficial da Receita (Java 25 e Spring Boot), serviço isolado |
 | Infraestrutura | Docker Compose |
@@ -141,26 +141,26 @@ Princípios: nenhuma alíquota fixa no código; cálculo oficial só pelo adapta
 
 ## Estrutura do repositório
 
-Estrutura alvo; as pastas de código serão criadas no marco M0.
+Estrutura atual (a pasta `frontend/` não existe nesta fase).
 
 ```text
 telos/
 ├── backend/      API em Java (Spring Boot)
-├── frontend/     Aplicação web em React
-├── engine/       Adaptador e infraestrutura do motor oficial
-├── infra/        Docker Compose e configurações de ambiente
-├── docs/         Contexto, avisos, licenças de terceiros e decisões (ADRs)
+├── engine/       Dockerfile do motor oficial da Receita (imagem construída pela Telos)
+├── data/         Premissas de alíquotas versionadas (data/aliquotas/)
+├── infra/        Docker Compose e .env.example
+├── docs/         Contexto, avisos, licenças de terceiros, API do motor, progresso e decisões (ADRs)
 ├── LICENSE
 └── README.md
 ```
 
 ## Status e roadmap
 
-**Pré-alpha: ainda não há código executável.** Os marcos abaixo não têm datas comprometidas.
+**Pré-alpha.** A fundação do backend e a simulação de um item (CBS, IBS e IS) já rodam de ponta a ponta com o motor oficial; veja [`docs/PROGRESSO.md`](docs/PROGRESSO.md) para o que foi verificado e o que falta. Os marcos abaixo não têm datas comprometidas.
 
 - [x] Documentação inicial, aviso legal e licença
-- [ ] **M0, fundação**: estrutura do repositório, motor oficial rodando localmente, primeira chamada de cálculo pelo adaptador
-- [ ] **M1, cálculo de um item**: tela e API para CBS, IBS e IS de um item, com explicação e tabela de premissas de alíquotas
+- [x] **M0, fundação**: estrutura do repositório, motor oficial rodando em contêiner, primeira chamada de cálculo pelo adaptador
+- [ ] **M1, cálculo de um item**: API, página e tabela de premissas prontas; **falta cadastrar alíquotas oficiais de 2027 em diante** (sem fonte oficial confirmada, a Telos responde `PREMISSA_AUSENTE`)
 - [ ] **M2, cenários e transição**: linha do tempo 2026 a 2033 e comparação com a carga atual
 - [ ] **M3, preço e margem**
 - [ ] **M4, fluxo de caixa**
@@ -169,7 +169,48 @@ telos/
 
 ## Como rodar
 
-Ainda não há o que executar. Esta seção será preenchida no marco M0, com pré-requisitos, comandos e variáveis de ambiente, e só descreverá comandos que existam no repositório.
+Todos os comandos abaixo foram executados em Windows 11 com Git Bash, Docker Desktop (Compose v2) e JDK 25. Não dependem de `make`.
+
+**Pré-requisitos:** Git, Docker com Compose v2 e acesso à internet na primeira construção (o motor é clonado e compilado dentro da imagem). JDK 25 (por exemplo Eclipse Temurin 25) só é necessário para rodar o Maven Wrapper fora do Docker; aponte `JAVA_HOME` para ele.
+
+**1. Configurar o ambiente** (a partir da raiz do repositório):
+
+```bash
+cp infra/.env.example infra/.env
+# edite infra/.env: defina POSTGRES_PASSWORD e TELOS_DATA_ENCRYPTION_KEY
+openssl rand -base64 24   # exemplo para a senha do banco (sem / + = se preferir)
+openssl rand -base64 32   # chave AES-256 do histórico; guarde-a, sem ela o histórico não é legível
+```
+
+**2. Subir tudo** (PostgreSQL, motor oficial e backend; a primeira construção leva alguns minutos):
+
+```bash
+docker compose --env-file infra/.env -f infra/docker-compose.yml up -d --build
+docker compose --env-file infra/.env -f infra/docker-compose.yml ps
+```
+
+Quando os três serviços estiverem `healthy`, abra `http://127.0.0.1:8080/` (página de simulação). API: `http://127.0.0.1:8080/api/v1/health`, Swagger da Telos em `http://127.0.0.1:8080/api/v1/docs`, Swagger do motor (depuração) em `http://127.0.0.1:8081/api/swagger-ui.html`. As portas são publicadas só em `127.0.0.1`.
+
+**3. Exemplo de chamada:**
+
+```bash
+curl -X POST http://127.0.0.1:8080/api/v1/simulations -H "Content-Type: application/json"   -d '{"taxEventDate":"2026-06-10","uf":"RS","municipalityCode":4314902,"ncm":"10063021","cst":"000","cClassTrib":"000001","amount":"1000.00","quantity":"1","unit":"UN"}'
+```
+
+De 2027 em diante informe `nominalRates` (`cbs`, `ibsState`, `ibsMunicipal`, em %); sem alíquotas informadas e sem premissa cadastrada a resposta é `PREMISSA_AUSENTE`. Valores são strings decimais.
+
+**4. Testes** (a partir de `backend/`, com `JAVA_HOME` apontando para o JDK 25):
+
+```bash
+./mvnw test      # testes rápidos (sem Docker)
+./mvnw verify    # inclui os testes de integração (tag "integration"): PostgreSQL e motor reais via Testcontainers
+```
+
+Os testes de integração usam a imagem `telos-engine:1.7.2` se ela já existir (por exemplo depois do `docker compose ... build engine`); caso contrário constroem a imagem de `engine/Dockerfile`, o que demora. No Windows fora do Git Bash o equivalente é `mvnw.cmd`, **não verificado**.
+
+**5. Parar:** `docker compose --env-file infra/.env -f infra/docker-compose.yml down` (acrescente `-v` para apagar também o banco).
+
+Os docs do motor e da API estão em [`docs/API_MOTOR.md`](docs/API_MOTOR.md). As premissas de alíquotas ficam em [`data/aliquotas/`](data/aliquotas/README.md).
 
 ## Aviso legal
 
