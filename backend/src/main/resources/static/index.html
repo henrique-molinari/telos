@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telos — simulação de CBS, IBS e IS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>Telos</h1>
+    <p class="sub">Simule a CBS, o IBS e o Imposto Seletivo de um item, com o motor oficial da Receita Federal.</p>
+  </header>
+
+  <main>
+    <form id="form" novalidate>
+      <fieldset>
+        <legend>Operação</legend>
+        <div class="grid">
+          <label>Data do fato gerador
+            <input type="date" id="taxEventDate" required value="2026-06-10">
+          </label>
+          <label>UF
+            <input type="text" id="uf" maxlength="2" required value="RS" autocapitalize="characters" pattern="[A-Za-z]{2}">
+          </label>
+          <label>Código do município (IBGE)
+            <input type="text" id="municipalityCode" inputmode="numeric" required value="4314902" pattern="[0-9]{1,7}">
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Item</legend>
+        <div class="grid">
+          <label>Tipo
+            <select id="kind">
+              <option value="ncm">Mercadoria (NCM, 8 dígitos)</option>
+              <option value="nbs">Serviço (NBS, 9 dígitos)</option>
+            </select>
+          </label>
+          <label><span id="kindLabel">NCM</span>
+            <input type="text" id="code" inputmode="numeric" required value="10063021" pattern="[0-9]{8,9}">
+          </label>
+          <label>CST (3 dígitos)
+            <input type="text" id="cst" inputmode="numeric" required value="000" pattern="[0-9]{3}" list="cstList">
+            <datalist id="cstList"></datalist>
+          </label>
+          <label>cClassTrib (6 dígitos)
+            <input type="text" id="cClassTrib" inputmode="numeric" required value="000001" pattern="[0-9]{6}" list="classList">
+            <datalist id="classList"></datalist>
+          </label>
+          <label>Base de cálculo (R$)
+            <input type="text" id="amount" inputmode="decimal" value="1000.00" placeholder="1000.00">
+          </label>
+          <label>Quantidade
+            <input type="text" id="quantity" inputmode="decimal" value="1" placeholder="1">
+          </label>
+          <label>Unidade
+            <input type="text" id="unit" maxlength="10" value="UN" placeholder="UN, KG, LT">
+          </label>
+        </div>
+        <p class="dica">Use ponto como separador decimal (1000.00). Dados sintéticos de teste estão preenchidos; não informe dados reais de empresas.</p>
+      </fieldset>
+
+      <details>
+        <summary>Alíquotas próprias (de 2027 em diante, se não houver alíquotas cadastradas)</summary>
+        <div class="grid">
+          <label>CBS (%)
+            <input type="text" id="rateCbs" inputmode="decimal" placeholder="ex.: 10.0">
+          </label>
+          <label>IBS estadual (%)
+            <input type="text" id="rateIbsState" inputmode="decimal">
+          </label>
+          <label>IBS municipal (%)
+            <input type="text" id="rateIbsMunicipal" inputmode="decimal">
+          </label>
+          <label>IS ad valorem (%)
+            <input type="text" id="rateIsAdValorem" inputmode="decimal">
+          </label>
+          <label>IS ad rem
+            <input type="text" id="rateIsAdRem" inputmode="decimal">
+          </label>
+        </div>
+        <p class="dica">Alíquotas informadas por você são premissas: o resultado é sempre exibido como simulação. Em 2026 o motor usa as alíquotas dele e não aceita as suas.</p>
+      </details>
+
+      <details>
+        <summary>Imposto Seletivo (IS) do item</summary>
+        <div class="grid">
+          <label>CST do IS
+            <input type="text" id="isCst" inputmode="numeric" maxlength="3">
+          </label>
+          <label>cClassTrib do IS
+            <input type="text" id="isClassTrib" inputmode="numeric" maxlength="6">
+          </label>
+          <label>Base de cálculo do IS (R$)
+            <input type="text" id="isAmount" inputmode="decimal">
+          </label>
+          <label>Quantidade do IS
+            <input type="text" id="isQuantity" inputmode="decimal">
+          </label>
+          <label>Unidade do IS
+            <input type="text" id="isUnit" maxlength="10">
+          </label>
+        </div>
+      </details>
+
+      <button type="submit" id="submit">Simular</button>
+    </form>
+
+    <section id="erro" class="erro" hidden aria-live="assertive"></section>
+
+    <section id="resultado" hidden aria-live="polite">
+      <div class="cabecalho-resultado">
+        <h2>Resultado</h2>
+        <span id="selo" class="selo" hidden>SIMULAÇÃO</span>
+      </div>
+      <p id="estado" class="estado"></p>
+      <ul id="motivos" class="motivos"></ul>
+
+      <h3>Valores por tributo</h3>
+      <div class="tabela-wrap">
+        <table id="tabelaTributos">
+          <thead>
+            <tr><th>Tributo</th><th>Base (R$)</th><th>Alíquota</th><th>Redução</th><th>Alíquota efetiva</th><th>Valor (R$)</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3>Totais</h3>
+      <div class="tabela-wrap">
+        <table id="tabelaTotais"><tbody></tbody></table>
+      </div>
+
+      <h3>Alíquotas usadas</h3>
+      <div class="tabela-wrap">
+        <table id="tabelaPremissas">
+          <thead><tr><th>Tributo</th><th>Alíquota</th><th>Origem</th><th>Status</th><th>Fonte</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <details id="memoriaBox">
+        <summary>Memória de cálculo (explicação do motor)</summary>
+        <pre id="memoria"></pre>
+      </details>
+
+      <p id="meta" class="meta"></p>
+      <p id="avisoResultado" class="aviso-resultado"></p>
+    </section>
+  </main>
+
+  <footer class="aviso" id="aviso">
+    <strong>Aviso legal:</strong> <span id="avisoTexto">Estimativa, não é parecer contábil ou jurídico. Confirme com um profissional habilitado.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
