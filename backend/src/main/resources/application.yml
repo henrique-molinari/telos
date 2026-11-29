@@ -7,9 +7,15 @@ spring:
     password: ${TELOS_DB_PASSWORD:}
     hikari:
       maximum-pool-size: 10
+      # O papel da aplicação (telos_app) só passa a existir depois da migração V2: não conectar na criação do pool.
+      initialization-fail-timeout: -1
+      connection-timeout: 5000
   flyway:
     enabled: true
     locations: classpath:db/migration
+    # Usuário dono do banco, só para migrar: SPRING_FLYWAY_USER / SPRING_FLYWAY_PASSWORD (sem eles, usa o da aplicação).
+    placeholders:
+      app_password: ${TELOS_APP_DB_PASSWORD:}
   web:
     locale: pt_BR
     locale-resolver: fixed
@@ -46,6 +52,9 @@ telos:
     # Até este ano (inclusive) o motor resolve as alíquotas; a partir do ano seguinte elas precisam ser informadas
     # (comportamento observado no motor 1.7.2: REG-036 antes de 2027, REG-037 a partir de 2027; ver docs/API_MOTOR.md).
     engine-resolved-until-year: 2026
+  retention:
+    # Dias de guarda do histórico de simulações (0 desliga a exclusão automática).
+    days: 90
   security:
     # Chave AES-256 (base64, 32 bytes) para criptografar em repouso o histórico de simulações. Obrigatória.
     data-encryption-key: ${TELOS_DATA_ENCRYPTION_KEY:}
