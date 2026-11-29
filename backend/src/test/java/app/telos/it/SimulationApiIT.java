@@ -10,6 +10,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import app.telos.simulation.FieldCipher;
+import app.telos.simulation.SimulationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,6 +37,7 @@ class SimulationApiIT {
         r.add("telos.engine.base-url", TestInfra::engineBaseUrl);
         r.add("telos.assumptions.directory", () -> TestInfra.ASSUMPTIONS_DIR.toString());
         r.add("telos.security.data-encryption-key", () -> KEY);
+        r.add("spring.flyway.placeholders.app_password", () -> TestInfra.APP_PASSWORD);
     }
 
     @Value("${local.server.port}")
@@ -42,6 +45,12 @@ class SimulationApiIT {
 
     @Autowired
     JdbcClient jdbc;
+
+    @Autowired
+    SimulationRepository repository;
+
+    @Autowired
+    FieldCipher cipher;
 
     private final JsonMapper mapper = JsonMapper.builder().build();
     private final HttpClient http = HttpClient.newHttpClient();
@@ -186,5 +195,52 @@ class SimulationApiIT {
         assertThat(res.headers().firstValue("Access-Control-Allow-Origin")).isEmpty();
         Reply big = post("{\"x\":\"" + "a".repeat(20_000) + "\"}");
         assertThat(big.status()).isEqualTo(413);
+    }
+
+    @Test
+    void retentionRemovesOnlyOldHistory() throws Exception {
+        String oldId = post(body("2026-06-10", "")).body().get("id").asString();
+        String newId = post(body("2026-06-10", "")).body().get("id").asString();
+        jdbc.sql("UPDATE simulation SET created_at = now() - interval '200 days' WHERE id = :id::uuid").param("id", oldId).update();
+        int removed = repository.deleteOlderThan(java.time.Instant.now().minus(java.time.Duration.ofDays(90)));
+        assertThat(removed).isGreaterThanOrEqualTo(1);
+        assertThat(get("/api/v1/simulations/" + oldId).status()).isEqualTo(404);
+        assertThat(get("/api/v1/simulations/" + newId).status()).isEqualTo(200);
+    }
+
+    @Test
+    void legacyV1RowsAreRegravatedWithTheActiveKeyAndStayReadable() throws Exception {
+        String id = post(body("2026-06-10", "")).body().get("id").asString();
+        String json = cipher.decrypt(jdbc.sql("SELECT response_json FROM simulation WHERE id = :id::uuid")
+                .param("id", id).query(String.class).single(), "simulation|response_json|" + id);
+        // reproduz o formato v1 (sem id de chave e sem AAD) com a mesma chave
+        byte[] iv = new byte[12];
+        new java.security.SecureRandom().nextBytes(iv);
+        javax.crypto.Cipher legacy = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        legacy.init(javax.crypto.Cipher.ENCRYPT_MODE, new javax.crypto.spec.SecretKeySpec(Base64.getDecoder().decode(KEY), "AES"),
+                new javax.crypto.spec.GCMParameterSpec(128, iv));
+        byte[] enc = legacy.doFinal(json.getBytes(StandardCharsets.UTF_8));
+        byte[] all = new byte[iv.length + enc.length];
+        System.arraycopy(iv, 0, all, 0, iv.length);
+        System.arraycopy(enc, 0, all, iv.length, enc.length);
+        jdbc.sql("UPDATE simulation SET response_json = :v WHERE id = :id::uuid")
+                .param("v", "v1:" + Base64.getEncoder().encodeToString(all)).param("id", id).update();
+        assertThat(get("/api/v1/simulations/" + id).status()).isEqualTo(200);
+
+        assertThat(repository.reencryptAll()).isGreaterThanOrEqualTo(1);
+        String stored = jdbc.sql("SELECT response_json FROM simulation WHERE id = :id::uuid").param("id", id)
+                .query(String.class).single();
+        assertThat(stored).startsWith("v2:k1:");
+        assertThat(get("/api/v1/simulations/" + id).status()).isEqualTo(200);
+    }
+
+    @Test
+    void blobSwappedBetweenRowsIsNotAccepted() throws Exception {
+        String a = post(body("2026-06-10", "")).body().get("id").asString();
+        String b = post(body("2026-06-10", "")).body().get("id").asString();
+        String blobA = jdbc.sql("SELECT response_json FROM simulation WHERE id = :id::uuid").param("id", a)
+                .query(String.class).single();
+        jdbc.sql("UPDATE simulation SET response_json = :v WHERE id = :id::uuid").param("v", blobA).param("id", b).update();
+        assertThat(get("/api/v1/simulations/" + b).status()).isEqualTo(500);
     }
 }
