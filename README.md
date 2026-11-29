@@ -2,238 +2,323 @@
 
 # Telos
 
-**Descubra quanto a Reforma Tributária vai custar ao seu negócio, em português claro.**
+### Descubra quanto a Reforma Tributária vai custar ao seu negócio, em português claro.
 
-![Status](https://img.shields.io/badge/status-pr%C3%A9--alpha-orange)
-![Licença](https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-red)
-![Foco](https://img.shields.io/badge/foco-CBS%20%C2%B7%20IBS%20%C2%B7%20IS-1f6feb)
+Simulação de **CBS**, **IBS** e **Imposto Seletivo** calculada pelo motor oficial de código aberto da Receita Federal.
+
+<br>
+
+![Status](https://img.shields.io/badge/status-pr%C3%A9--alpha-orange?style=for-the-badge)
+![Java](https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker%20Compose-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Licença](https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-red?style=for-the-badge)
 
 *Do grego* télos*: finalidade, objetivo.*
+
+[Início rápido](#-início-rápido) · [API](#-api) · [Arquitetura](#-arquitetura) · [Premissas de alíquotas](#-premissas-de-alíquotas) · [Fluxo de contribuição](#-fluxo-de-contribuição)
 
 </div>
 
 ---
 
+> [!IMPORTANT]
+> A Telos é um produto independente, sem vínculo com a Receita Federal, o Serpro, o Comitê Gestor do IBS ou qualquer órgão público. Os resultados são **estimativas**, não parecer contábil ou jurídico. Veja o [aviso legal](#-aviso-legal).
+
 ## Índice
 
-- [Sobre](#sobre)
-- [O problema](#o-problema)
-- [Como a Telos ajuda](#como-a-telos-ajuda)
-- [Como funciona](#como-funciona)
-- [Funcionalidades](#funcionalidades)
-- [A Reforma Tributária em 1 minuto](#a-reforma-tribut%C3%A1ria-em-1-minuto)
-- [O motor de cálculo oficial](#o-motor-de-c%C3%A1lculo-oficial)
-- [Arquitetura e stack](#arquitetura-e-stack)
-- [Estrutura do repositório](#estrutura-do-reposit%C3%B3rio)
-- [Status e roadmap](#status-e-roadmap)
-- [Como rodar](#como-rodar)
-- [Aviso legal](#aviso-legal)
-- [Privacidade e LGPD](#privacidade-e-lgpd)
-- [Convenções de desenvolvimento](#conven%C3%A7%C3%B5es-de-desenvolvimento)
-- [Licença](#licen%C3%A7a)
-- [Fontes](#fontes)
+- [Por que a Telos](#-por-que-a-telos)
+- [O que já funciona](#-o-que-já-funciona)
+- [Início rápido](#-início-rápido)
+- [API](#-api)
+- [Arquitetura](#-arquitetura)
+- [Premissas de alíquotas](#-premissas-de-alíquotas)
+- [Configuração](#-configuração)
+- [Testes](#-testes)
+- [Estrutura do repositório](#-estrutura-do-repositório)
+- [Segurança e privacidade](#-segurança-e-privacidade)
+- [Fluxo de contribuição](#-fluxo-de-contribuição)
+- [Roadmap](#-roadmap)
+- [Aviso legal](#-aviso-legal)
+- [Licença](#-licença)
+- [Fontes](#-fontes)
 
-## Sobre
+## 🎯 Por que a Telos
 
-A Telos é uma calculadora tributária inteligente que ajuda empresários a descobrirem, de forma simples e automática, quanto vão pagar nos novos impostos da Reforma Tributária: **CBS**, **IBS** e **Imposto Seletivo (IS)**.
-
-Ela se apoia no motor de cálculo oficial, de código aberto, publicado pela Receita Federal, e traduz a complexidade das novas leis em números claros. Sem precisar dominar o jargão contábil, o empreendedor simula cenários reais do seu negócio, visualiza o impacto no fluxo de caixa durante a transição e toma decisões mais seguras sobre preços e margens de lucro.
-
-> A Telos é um produto independente. Não tem vínculo com a Receita Federal, o Serpro, o Comitê Gestor do IBS ou qualquer órgão público. Seus resultados são estimativas, não parecer. Veja o [aviso legal](#aviso-legal).
-
-## O problema
-
-A Reforma Tributária do consumo troca um conjunto de tributos antigos por um novo modelo, com regras diferentes, regimes de transição de 2026 a 2033 e uma legislação extensa. Para quem toca uma empresa, as perguntas são práticas:
+A Reforma Tributária do consumo troca um conjunto de tributos antigos por um novo modelo, com regras diferentes e uma transição de 2026 a 2033. Para quem toca uma empresa, as perguntas são práticas:
 
 - Quanto vou pagar de CBS e de IBS sobre o que vendo?
 - Meu preço continua dando a margem que preciso?
-- Como isso muda o meu caixa enquanto a transição acontece?
+- Como isso muda o meu caixa durante a transição?
 
-Hoje, responder isso exige planilhas, consultorias e muito jargão.
+Hoje, responder isso exige planilhas, consultorias e muito jargão. A Telos apoia-se no **motor de cálculo oficial** publicado pela Receita Federal e traduz o resultado em números claros, sempre informando a versão do motor, a data de referência e as alíquotas usadas.
 
-## Como a Telos ajuda
-
-- **Números claros**: o valor de cada tributo por produto ou serviço, com a explicação de como chegamos nele.
-- **Cenários do seu negócio**: compare situações (operações, regimes, anos da transição) sem refazer contas.
-- **Preço e margem**: descubra o preço que mantém a margem desejada com os novos tributos.
-- **Fluxo de caixa**: veja o impacto ao longo da transição, não só no destino final.
-- **Transparência**: cada resultado informa a versão do motor oficial e a data de referência da legislação usada.
-
-## Como funciona
-
-```mermaid
-flowchart LR
-  U[Empresário] --> F[Telos Web]
-  F --> A[API Telos]
-  A --> D[(Empresas e cenários)]
-  A --> M[Adaptador do motor]
-  M --> R[Motor oficial RFB<br/>Regime Regular]
-  M --> S[Motor oficial RFB<br/>Simples Nacional]
-  A --> P[Premissas de alíquotas<br/>por ano]
-  A --> T[Cenários de transição<br/>2026 a 2033]
-```
-
-1. O empresário descreve a operação (o que vende, valor, local, regime).
-2. A Telos define as alíquotas do ano (as de 2026 vêm do motor; de 2027 em diante, de uma tabela de premissas da Telos, porque o motor exige que sejam informadas) e envia a operação ao **motor oficial** por um adaptador, sem reimplementar as fórmulas.
-3. A Telos organiza o resultado em cenários, preço, margem e fluxo de caixa, e explica cada número.
-
-## Funcionalidades
-
-Está pronta a primeira fatia do M1 (cálculo de um item); o restante é plano. Os marcos estão em [Status e roadmap](#status-e-roadmap).
-
-| Funcionalidade | O que entrega | Marco |
-|---|---|---|
-| Cálculo de um item | CBS, IBS e IS de um produto ou serviço, com a explicação do resultado | M1 |
-| Premissas de alíquotas | Alíquotas por ano, com fonte, data e status (definitiva ou premissa), editáveis em cenários | M1 |
-| Cenários e transição | Linha do tempo 2026 a 2033 e comparação entre cenários | M2 |
-| Carga atual × nova | Comparação com a carga tributária atual (informada pelo usuário no início) | M2 |
-| Preço e margem | Preço necessário para manter a margem com os novos tributos | M3 |
-| Fluxo de caixa | Impacto no caixa ao longo da transição | M4 |
-| Simples Nacional e vários itens | Cálculo para o Simples e para listas de itens ou notas importadas | M5 |
-| Contas e planos | Cadastro, empresas, histórico e relatórios | M6 |
-
-## A Reforma Tributária em 1 minuto
-
-Situação em 23/11/2026. Confira sempre as fontes oficiais, pois a legislação ainda está sendo regulamentada.
-
-| Ano | O que acontece |
+| Princípio | O que significa na prática |
 |---|---|
-| 2026 | Fase de testes: as empresas destacam CBS (0,9%) e IBS (0,1%) na nota fiscal, sem recolhimento efetivo |
-| 2027 | CBS passa a ser cobrada; PIS e Cofins são extintos; o Imposto Seletivo passa a valer; o IPI é reduzido a zero, com exceções (como a Zona Franca de Manaus) |
-| 2029 a 2032 | O IBS entra de forma gradual (10%, 20%, 30% e 40% em cada ano) enquanto ICMS e ISS diminuem |
-| 2033 | Fim da transição: IBS e CBS plenos; ICMS e ISS extintos |
+| **Estimativa, nunca parecer** | Todo resultado traz o aviso legal, a versão do motor e a data de referência. |
+| **Sem número inventado** | Se o motor não calcula ou falta alíquota, a Telos mostra o erro e **não preenche** valor. |
+| **Alíquota só com fonte** | Nenhuma alíquota fixa no código; cada premissa tem fonte oficial, data e status. |
+| **Dinheiro exato** | `BigDecimal` e valores trafegando como string decimal, nunca ponto flutuante. |
+| **Privacidade por padrão** | Histórico cifrado em repouso, logs sem o conteúdo da operação. |
 
-- **CBS**: contribuição federal sobre bens e serviços (substitui PIS e Cofins).
-- **IBS**: imposto de estados e municípios sobre bens e serviços (substitui ICMS e ISS).
-- **IS**: imposto federal sobre produtos e serviços prejudiciais à saúde e ao meio ambiente.
+## ✅ O que já funciona
 
-As alíquotas do Imposto Seletivo e outros detalhes ainda dependem de regulamentação em andamento. A Telos usa o que o motor oficial traz e informa a data de referência em cada resultado.
+- Simulação de **CBS, IBS e IS de um item** pelo motor oficial, com memória de cálculo em texto.
+- Motor oficial rodando **em contêiner próprio**, isolado e acessado só por um adaptador.
+- **Tabela de premissas** de alíquotas versionada, validada na inicialização.
+- Bloqueio claro (`PREMISSA_AUSENTE`) quando não há alíquotas para o ano.
+- Rótulo **SIMULAÇÃO** em tudo que usa alíquotas informadas ou de 2027 em diante.
+- Histórico de simulações no PostgreSQL, **cifrado em repouso** (AES-256-GCM).
+- Página web única em português, sem framework e sem etapa de build.
+- API REST com erros em *Problem Details* (RFC 9457) e OpenAPI/Swagger.
 
-## O motor de cálculo oficial
+## 🚀 Início rápido
 
-Em novembro de 2026, a Receita Federal publicou no GitHub, sob licença MIT, os códigos de seu motor de cálculo (Portaria Cotec nº 342/2026), em [github.com/ReceitaFederal](https://github.com/ReceitaFederal):
+**Pré-requisitos:** Git, Docker com Compose v2 e internet na primeira construção (o motor é clonado e compilado dentro da imagem). JDK 25 só é necessário para rodar o Maven Wrapper fora do Docker.
 
-- **Calculadora de Tributos, Regime Regular**: API REST (Java 25 e Spring Boot) que calcula CBS, IBS e IS com base na LC 214/2025, devolve a memória de cálculo e consulta as tabelas oficiais.
-- **Calculadora de Tributos, Simples Nacional**: API REST que calcula CBS e IBS no Simples Nacional.
-
-É código para executar em ambiente próprio: a Telos o executa como serviço isolado, acessado por um adaptador. Dois pontos moldam o produto:
-
-- De 2027 em diante, o motor não traz as alíquotas: elas precisam ser informadas em cada cálculo. Por isso a Telos mantém uma tabela de premissas de alíquotas por ano, com fonte, data e status, e rotula como simulação o que for calculado com premissas.
-- O cálculo do Imposto Seletivo ainda está em evolução no motor; o roadmap dele prevê as regras completas para a próxima release.
-
-O que a Telos acrescenta: cenários, transição, preço, margem, fluxo de caixa e explicações em linguagem simples.
-
-O que o motor **não** faz, e a Telos também não: assinar notas, transmitir a SEFAZ ou prefeituras, decidir a classificação tributária de uma empresa ou substituir um profissional. A própria Receita informa que o código não tem efeito normativo e não oferece suporte a usuários externos.
-
-## Arquitetura e stack
-
-Stack inicial, **provisória** (decisões em [`docs/decisoes/`](docs/decisoes/)):
-
-| Camada | Tecnologia |
-|---|---|
-| Backend | Java 25 e Spring Boot (Maven) |
-| Frontend | Fase atual: uma página estática (HTML, CSS e JavaScript simples) servida pelo backend. React e TypeScript ficam adiados (ADR-0001) |
-| Banco de dados | PostgreSQL |
-| Motor de cálculo | Motor oficial da Receita (Java 25 e Spring Boot), serviço isolado |
-| Infraestrutura | Docker Compose |
-
-Princípios: nenhuma alíquota fixa no código; cálculo oficial só pelo adaptador; dinheiro em `BigDecimal`; dados de empresas tratados como sensíveis.
-
-## Estrutura do repositório
-
-Estrutura atual (a pasta `frontend/` não existe nesta fase).
-
-```text
-telos/
-├── backend/      API em Java (Spring Boot)
-├── engine/       Dockerfile do motor oficial da Receita (imagem construída pela Telos)
-├── data/         Premissas de alíquotas versionadas (data/aliquotas/)
-├── infra/        Docker Compose e .env.example
-├── docs/         Contexto, avisos, licenças de terceiros, API do motor, progresso e decisões (ADRs)
-├── LICENSE
-└── README.md
-```
-
-## Status e roadmap
-
-**Pré-alpha.** A fundação do backend e a simulação de um item (CBS, IBS e IS) já rodam de ponta a ponta com o motor oficial; veja [`docs/PROGRESSO.md`](docs/PROGRESSO.md) para o que foi verificado e o que falta. Os marcos abaixo não têm datas comprometidas.
-
-- [x] Documentação inicial, aviso legal e licença
-- [x] **M0, fundação**: estrutura do repositório, motor oficial rodando em contêiner, primeira chamada de cálculo pelo adaptador
-- [ ] **M1, cálculo de um item**: API, página e tabela de premissas prontas; **falta cadastrar alíquotas oficiais de 2027 em diante** (sem fonte oficial confirmada, a Telos responde `PREMISSA_AUSENTE`)
-- [ ] **M2, cenários e transição**: linha do tempo 2026 a 2033 e comparação com a carga atual
-- [ ] **M3, preço e margem**
-- [ ] **M4, fluxo de caixa**
-- [ ] **M5, Simples Nacional e vários itens**
-- [ ] **M6, contas e planos**
-
-## Como rodar
-
-Todos os comandos abaixo foram executados em Windows 11 com Git Bash, Docker Desktop (Compose v2) e JDK 25. Não dependem de `make`.
-
-**Pré-requisitos:** Git, Docker com Compose v2 e acesso à internet na primeira construção (o motor é clonado e compilado dentro da imagem). JDK 25 (por exemplo Eclipse Temurin 25) só é necessário para rodar o Maven Wrapper fora do Docker; aponte `JAVA_HOME` para ele.
-
-**1. Configurar o ambiente** (a partir da raiz do repositório):
+**1. Configure o ambiente** (a partir da raiz do repositório):
 
 ```bash
 cp infra/.env.example infra/.env
-# edite infra/.env: defina POSTGRES_PASSWORD e TELOS_DATA_ENCRYPTION_KEY
-openssl rand -base64 24   # exemplo para a senha do banco (sem / + = se preferir)
-openssl rand -base64 32   # chave AES-256 do histórico; guarde-a, sem ela o histórico não é legível
 ```
 
-**2. Subir tudo** (PostgreSQL, motor oficial e backend; a primeira construção leva alguns minutos):
+Edite `infra/.env` e preencha `POSTGRES_PASSWORD` e `TELOS_DATA_ENCRYPTION_KEY`:
+
+```bash
+openssl rand -base64 24   # senha do banco
+openssl rand -base64 32   # chave AES-256 do histórico (guarde-a em local seguro)
+```
+
+**2. Suba tudo** (PostgreSQL, motor oficial e backend):
 
 ```bash
 docker compose --env-file infra/.env -f infra/docker-compose.yml up -d --build
 docker compose --env-file infra/.env -f infra/docker-compose.yml ps
 ```
 
-Quando os três serviços estiverem `healthy`, abra `http://127.0.0.1:8080/` (página de simulação). API: `http://127.0.0.1:8080/api/v1/health`, Swagger da Telos em `http://127.0.0.1:8080/api/v1/docs`, Swagger do motor (depuração) em `http://127.0.0.1:8081/api/swagger-ui.html`. As portas são publicadas só em `127.0.0.1`.
+Quando os três serviços estiverem `healthy`:
 
-**3. Exemplo de chamada:**
+| Serviço | Endereço |
+|---|---|
+| Página de simulação | http://127.0.0.1:8080/ |
+| API da Telos (saúde) | http://127.0.0.1:8080/api/v1/health |
+| Swagger da Telos | http://127.0.0.1:8080/api/v1/docs |
+| Swagger do motor (depuração) | http://127.0.0.1:8081/api/swagger-ui.html |
+
+As portas são publicadas apenas em `127.0.0.1`. O PostgreSQL não é publicado.
+
+**3. Faça uma simulação:**
 
 ```bash
-curl -X POST http://127.0.0.1:8080/api/v1/simulations -H "Content-Type: application/json"   -d '{"taxEventDate":"2026-06-10","uf":"RS","municipalityCode":4314902,"ncm":"10063021","cst":"000","cClassTrib":"000001","amount":"1000.00","quantity":"1","unit":"UN"}'
+curl -X POST http://127.0.0.1:8080/api/v1/simulations \
+  -H "Content-Type: application/json" \
+  -d '{
+    "taxEventDate": "2026-06-10",
+    "uf": "RS",
+    "municipalityCode": 4314902,
+    "ncm": "10063021",
+    "cst": "000",
+    "cClassTrib": "000001",
+    "amount": "1000.00",
+    "quantity": "1",
+    "unit": "UN"
+  }'
 ```
 
-De 2027 em diante informe `nominalRates` (`cbs`, `ibsState`, `ibsMunicipal`, em %); sem alíquotas informadas e sem premissa cadastrada a resposta é `PREMISSA_AUSENTE`. Valores são strings decimais.
-
-**4. Testes** (a partir de `backend/`, com `JAVA_HOME` apontando para o JDK 25):
+**4. Parar:**
 
 ```bash
-./mvnw test      # testes rápidos (sem Docker)
-./mvnw verify    # inclui os testes de integração (tag "integration"): PostgreSQL e motor reais via Testcontainers
+docker compose --env-file infra/.env -f infra/docker-compose.yml down       # mantém o banco
+docker compose --env-file infra/.env -f infra/docker-compose.yml down -v    # apaga o banco
 ```
 
-Os testes de integração usam a imagem `telos-engine:1.7.2` se ela já existir (por exemplo depois do `docker compose ... build engine`); caso contrário constroem a imagem de `engine/Dockerfile`, o que demora. No Windows fora do Git Bash o equivalente é `mvnw.cmd`, **não verificado**.
+## 🔌 API
 
-**5. Parar:** `docker compose --env-file infra/.env -f infra/docker-compose.yml down` (acrescente `-v` para apagar também o banco).
+Base: `/api/v1`. Valores monetários e alíquotas trafegam como **string decimal**. Erros seguem o padrão *Problem Details* com a propriedade `code`.
 
-Os docs do motor e da API estão em [`docs/API_MOTOR.md`](docs/API_MOTOR.md). As premissas de alíquotas ficam em [`data/aliquotas/`](data/aliquotas/README.md).
+| Método | Caminho | Descrição |
+|---|---|---|
+| `POST` | `/simulations` | Simula CBS, IBS e IS de um item |
+| `GET` | `/simulations/{id}` | Consulta uma simulação do histórico |
+| `GET` | `/assumptions?year=` | Premissas de alíquotas de um ano (ou resumo dos anos cadastrados) |
+| `GET` | `/engine/version` | Versão do motor e da base de dados dele |
+| `GET` | `/engine/classifications?date=` | CST e cClassTrib vigentes na data (lista do motor) |
+| `GET` | `/legal-notice` | Aviso legal curto, preenchido |
+| `GET` | `/health` | Saúde do backend e do motor |
 
-## Aviso legal
+### Exemplo de resposta (2026, calculado pelo motor)
+
+```json
+{
+  "year": 2026,
+  "itemState": "CALCULADO",
+  "simulated": false,
+  "taxes": {
+    "cbs": { "base": "1000.00", "rate": "0.90", "effectiveRate": "0.90", "amount": "9.00" },
+    "ibs": {
+      "state":     { "base": "1000.00", "rate": "0.10", "effectiveRate": "0.10", "amount": "1.00" },
+      "municipal": { "base": "1000.00", "rate": "0.00", "effectiveRate": "0.00", "amount": "0.00" },
+      "amount": "1.00"
+    },
+    "is": null
+  },
+  "totals": { "baseCbsIbs": "1000.00", "cbs": "9.00", "ibs": "1.00", "is": null },
+  "engine": { "version": "1.7.2", "databaseVersion": "V0073" },
+  "referenceDate": { "date": "2026-11-09", "origin": "ENGINE_DATABASE" },
+  "legalNotice": "Estimativa calculada com o motor de código aberto da Receita Federal, na versão 1.7.2, ..."
+}
+```
+
+A resposta completa inclui também `assumptions` (alíquotas usadas, com fonte e status), `simulationReasons`, `calculationMemory` e `errors`.
+
+### Estados do item e erros
+
+| Situação | Resposta |
+|---|---|
+| `CALCULADO` | HTTP 201 com os valores |
+| `CALCULO_SIMULADO` | HTTP 201, `simulated: true` e os motivos em `simulationReasons` |
+| `NAO_IMPLEMENTADO` | HTTP 201 sem valores: o motor ainda não cobre o item e a Telos não cria regra própria |
+| Entrada recusada pelo motor | HTTP 422 `MOTOR_REJEITOU_ENTRADA`, com os erros do motor em `engineErrors` |
+| Ano sem alíquotas e sem alíquotas informadas | HTTP 422 `PREMISSA_AUSENTE`, **sem chamar o motor** |
+| Alíquotas informadas em 2026 | HTTP 422 `ALIQUOTAS_NAO_PERMITIDAS` (o motor usa as dele) |
+| Corpo vazio ou inválido | HTTP 400 `ENTRADA_INVALIDA` |
+| Motor fora do ar ou lento | HTTP 503 `MOTOR_INDISPONIVEL` ou 504 `MOTOR_TEMPO_ESGOTADO` |
+
+Para fatos geradores de **2027 em diante**, informe `nominalRates` (`cbs`, `ibsState`, `ibsMunicipal`, em %) quando não houver premissa cadastrada. O resultado é sempre exibido como simulação. O contrato completo está no Swagger e os detalhes do motor em [`docs/API_MOTOR.md`](docs/API_MOTOR.md).
+
+## 🏗 Arquitetura
+
+```mermaid
+flowchart LR
+  U[Usuário] --> W[Página web]
+  W --> A[API Telos]
+  A --> S[Simulação]
+  S --> P[Premissas de alíquotas]
+  S --> M[Adaptador do motor]
+  M --> R[Motor oficial RFB<br/>contêiner isolado]
+  S --> D[(PostgreSQL<br/>histórico cifrado)]
+```
+
+Monólito modular em Java 25 e Spring Boot, com dependências em uma só direção ([ADR-0004](docs/decisoes/ADR-0004-monolito-modular.md)):
+
+| Módulo | Responsabilidade |
+|---|---|
+| `engine` | Adaptador do motor oficial: cliente HTTP com timeouts, DTOs, estados e erros. Único ponto de contato com o motor. |
+| `assumptions` | Tabela de premissas de alíquotas e decisão de onde vêm as alíquotas de cada simulação. |
+| `simulation` | Caso de uso de simulação, resultado, aviso legal e histórico cifrado. |
+| `api` | Controllers REST, validação de entrada, *Problem Details* e filtros de segurança. |
+
+O motor oficial roda como serviço separado em contêiner. A Telos **não reimplementa as fórmulas** dele ([ADR-0002](docs/decisoes/ADR-0002-motor-oficial-rfb.md)); a imagem é construída a partir da tag fixada `1.7.2`, com conferência do commit no build.
+
+| Camada | Tecnologia |
+|---|---|
+| Backend | Java 25, Spring Boot 4.1, Maven Wrapper |
+| Banco | PostgreSQL 17, migrações com Flyway |
+| Motor de cálculo | Motor oficial da Receita (Regime Regular), em contêiner |
+| Frontend | Página estática (HTML, CSS e JavaScript), sem framework e sem build |
+| Infraestrutura | Docker Compose |
+
+## 📊 Premissas de alíquotas
+
+O motor oficial só tem alíquotas de referência para **2026**. De 2027 em diante elas precisam ser informadas em cada cálculo. A Telos resolve isso antes de chamar o motor ([ADR-0003](docs/decisoes/ADR-0003-premissas-de-aliquotas.md)):
+
+| Fato gerador | Alíquotas vêm de | Resultado |
+|---|---|---|
+| Até 2026 | Do próprio motor | Calculado; informar alíquotas é recusado |
+| 2027 em diante, com alíquotas na requisição | Da requisição (premissa) | **Simulação** |
+| 2027 em diante, sem alíquotas, ano na tabela | De [`data/aliquotas/{ano}.json`](data/aliquotas/README.md) | **Simulação** |
+| 2027 em diante, sem alíquotas e ano fora da tabela | Nenhuma | `PREMISSA_AUSENTE`: a Telos não chuta valor |
+
+Cada premissa traz **fonte oficial, data e status** (`definitiva` ou `premissa`) e é validada na inicialização: arquivo inválido impede a aplicação de subir. Hoje nenhum ano de 2027 em diante está cadastrado, porque os valores ainda dependem de norma publicada.
+
+## ⚙️ Configuração
+
+Todas as variáveis ficam em `infra/.env`, que **nunca é versionado**. O modelo sem valores está em [`infra/.env.example`](infra/.env.example).
+
+| Variável | Obrigatória | Para que serve |
+|---|---|---|
+| `POSTGRES_DB`, `POSTGRES_USER` | sim | Banco de dados |
+| `POSTGRES_PASSWORD` | sim | Senha do banco |
+| `TELOS_DATA_ENCRYPTION_KEY` | sim | Chave AES-256 (32 bytes em base64) do histórico |
+| `TELOS_PORT` | não | Porta local do backend (padrão 8080) |
+| `ENGINE_TAG`, `ENGINE_COMMIT` | não | Tag e commit do motor, conferidos no build |
+| `ENGINE_DEBUG_PORT` | não | Porta local de depuração do motor (padrão 8081) |
+
+## 🧪 Testes
+
+A partir de `backend/`, com `JAVA_HOME` apontando para o JDK 25:
+
+```bash
+./mvnw test      # testes rápidos, sem Docker
+./mvnw verify    # inclui os testes de integração (tag "integration")
+```
+
+Os testes de integração usam **PostgreSQL e o motor oficial reais**, em contêiner, via Testcontainers, e incluem testes *golden* que reproduzem os exemplos publicados pelo próprio motor. Se a imagem `telos-engine:1.7.2` já existir localmente, ela é reaproveitada; caso contrário é construída de `engine/Dockerfile`, o que demora na primeira vez.
+
+## 📁 Estrutura do repositório
+
+```text
+telos/
+├── backend/     API em Java (Spring Boot) e página estática
+├── engine/      Dockerfile do motor oficial da Receita
+├── data/        Premissas de alíquotas versionadas (data/aliquotas/)
+├── infra/       Docker Compose e .env.example
+├── docs/        Contexto, aviso legal, licenças de terceiros, API do motor e ADRs
+├── LICENSE
+└── README.md
+```
+
+As decisões de arquitetura estão em [`docs/decisoes/`](docs/decisoes/) e as licenças de terceiros em [`docs/LICENCAS_TERCEIROS.md`](docs/LICENCAS_TERCEIROS.md).
+
+## 🔒 Segurança e privacidade
+
+- Dados de empresas (CNPJ, faturamento, notas, preços) são tratados como **sensíveis**; use sempre dados sintéticos em testes e exemplos.
+- Histórico cifrado em repouso com AES-256-GCM ([ADR-0005](docs/decisoes/ADR-0005-criptografia-em-repouso-do-historico.md)); logs não registram o conteúdo da operação.
+- SQL sempre parametrizado, limite de tamanho de corpo (16 KB), CORS fechado (mesma origem) e cabeçalhos de segurança, incluindo CSP restritiva.
+- Segredos e variáveis de ambiente **nunca** vão para o repositório.
+- Sem telemetria nem envio de dados a terceiros.
+- Vulnerabilidades do motor oficial devem ser reportadas de forma privada, pelo `SECURITY.md` do repositório dele.
+
+## 🤝 Fluxo de contribuição
+
+| Branch | Papel |
+|---|---|
+| `main` | Código revisado e estável |
+| `development` | Integração: recebe as mudanças para análise antes de ir à `main` |
+
+1. Crie sua branch a partir de `development` e faça **commits pequenos** em [Conventional Commits](https://www.conventionalcommits.org/pt-br/) em português (`feat`, `fix`, `docs`, `test`, `chore`, `refactor`; assunto no imperativo, até 72 caracteres, corpo explicando o porquê).
+2. Rode `./mvnw verify` em `backend/`.
+3. Abra um **Pull Request para `development`**. O modelo em [`.github/pull_request_template.md`](.github/pull_request_template.md) é preenchido automaticamente: resumo, tipo, módulos afetados, como verificar, checklist, riscos e o que não foi verificado.
+4. Depois da análise, `development` é incorporada à `main` por outro Pull Request.
+
+Regras do projeto: fatos tributários só entram com **fonte oficial e data**; o que não foi confirmado fica marcado como `A VERIFICAR`; dependências só com licença permissiva (MIT, BSD, Apache-2.0, ISC), registradas em `docs/LICENCAS_TERCEIROS.md`.
+
+## 🗺 Roadmap
+
+- [x] Documentação inicial, aviso legal e licença
+- [x] **M0, fundação:** estrutura, motor oficial em contêiner e adaptador
+- [ ] **M1, cálculo de um item:** API, página e premissas prontas; falta cadastrar alíquotas oficiais de 2027 em diante
+- [ ] **M2, cenários e transição:** linha do tempo 2026 a 2033 e comparação com a carga atual
+- [ ] **M3, preço e margem**
+- [ ] **M4, fluxo de caixa**
+- [ ] **M5, Simples Nacional e vários itens**
+- [ ] **M6, contas e planos**
+
+Os marcos não têm datas comprometidas.
+
+## ⚖️ Aviso legal
 
 A Telos fornece **estimativas** com finalidade informativa, calculadas com o motor de código aberto da Receita Federal. Os resultados não constituem parecer, consultoria contábil ou jurídica, e não substituem a análise de um profissional habilitado nem uma consulta formal à Receita Federal. A regra aplicável é sempre a da lei e dos atos que a regulamentam. O texto completo está em [`docs/AVISO_LEGAL.md`](docs/AVISO_LEGAL.md).
 
-## Privacidade e LGPD
+## 📄 Licença
 
-Dados de empresas (CNPJ, faturamento, notas, preços) são tratados como sensíveis: coletamos o mínimo necessário, protegemos o que for guardado, não registramos esses dados em logs e não os enviamos a terceiros sem decisão documentada. A política completa será publicada antes de qualquer uso com dados reais.
+**Software proprietário. Todos os direitos reservados** © 2026 Henrique Molinari. Este repositório não é de código aberto: nenhum uso, cópia, modificação ou distribuição é permitido sem autorização prévia e por escrito. Os componentes de terceiros mantêm suas próprias licenças. Veja o arquivo [`LICENSE`](LICENSE).
 
-## Convenções de desenvolvimento
+O motor de cálculo é de titularidade da Receita Federal do Brasil, licenciado sob MIT.
 
-- Commits pequenos no padrão Conventional Commits, em português.
-- Decisões de arquitetura registradas em [`docs/decisoes/`](docs/decisoes/) (ADRs).
-- Dependências apenas com licença permissiva, registradas em [`docs/LICENCAS_TERCEIROS.md`](docs/LICENCAS_TERCEIROS.md).
-- Fatos tributários só entram com fonte oficial e data; o que não foi confirmado fica marcado como `A VERIFICAR`.
-
-## Licença
-
-**Software proprietário. Todos os direitos reservados** (c) 2026 Henrique Molinari. Este repositório não é de código aberto: nenhum uso, cópia, modificação ou distribuição é permitido sem autorização prévia e por escrito. Os componentes de terceiros mantêm suas próprias licenças. Veja o arquivo [`LICENSE`](LICENSE).
-
-## Fontes
+## 📚 Fontes
 
 - Senado Federal, [Novos tributos começam a ser testados em 2026 e transição vai até 2033](https://www12.senado.leg.br/noticias/materias/2024/12/16/novos-tributos-comecam-a-ser-testados-em-2026-e-transicao-vai-ate-2033)
-- FiscoScan, [Portaria RFB (Cotec) nº 342/2026](https://www.fiscoscan.com.br/norma/portaria-rfb-342-2026)
 - Receita Federal, motores de cálculo: [Regime Regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) e [Simples Nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional)
-- Jettax, [Cronograma da transição tributária 2026 a 2033](https://www.jettax.com.br/blog/tabela-cronograma-da-transicao-tributaria-2026-a-2033/)
+- FiscoScan, [Portaria RFB (Cotec) nº 342/2026](https://www.fiscoscan.com.br/norma/portaria-rfb-342-2026)
