@@ -1,0 +1,4 @@
+# Exceções registradas do gitleaks (dono: @henrique-molinari; validade: enquanto estes commits existirem no histórico).
+# Os itens abaixo são constantes SINTÉTICAS de teste (não são credenciais), já trocadas por valores gerados em execução.
+317daba74973ca30a2201d5d530724f10d7e36ae:backend/src/test/java/app/telos/it/TestInfra.java:generic-api-key:26
+9b0a6ff5d2a35ae556cd826184334d5080cbef41:backend/src/test/java/app/telos/api/ApiTokenFilterTest.java:generic-api-key:14

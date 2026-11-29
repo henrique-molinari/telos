@@ -2,61 +2,88 @@
 # Uso (a partir da raiz do repositório):
 #   cp infra/.env.example infra/.env   # e preencha os valores
 #   docker compose --env-file infra/.env -f infra/docker-compose.yml up --build
-# Só o backend (127.0.0.1:TELOS_PORT) e a porta de depuração do motor (127.0.0.1:ENGINE_DEBUG_PORT) são publicados,
-# sempre em 127.0.0.1. O PostgreSQL não é publicado.
+# Só o backend é publicado (127.0.0.1:TELOS_PORT). O PostgreSQL e o motor ficam só na rede interna.
+# Desenvolvimento (Swagger do backend e porta de depuração do motor): acrescente -f infra/docker-compose.dev.yml.
 name: telos
+
+# Endurecimento comum: sem novos privilégios, todas as capacidades removidas, sistema de arquivos somente leitura.
+x-endurecido: &endurecido
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 512
+  networks: [internal]
 
 services:
   postgres:
-    image: postgres:17-alpine
-    restart: unless-stopped
+    <<: *endurecido
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    # O entrypoint do PostgreSQL ajusta dono e troca de usuário no primeiro start: só estas capacidades.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB em infra/.env}
       POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER em infra/.env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD em infra/.env}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    mem_limit: 768m
+    cpus: 1.0
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 20
-    networks: [internal]
 
   engine:
+    <<: *endurecido
     build:
       context: ../engine
       args:
         ENGINE_TAG: ${ENGINE_TAG:-1.7.2}
         ENGINE_COMMIT: ${ENGINE_COMMIT:-32df7196356e81f2df08e6023fc2b6dbc48036d3}
     image: telos-engine:${ENGINE_TAG:-1.7.2}
-    restart: unless-stopped
-    # Depuração: Swagger do motor em http://127.0.0.1:${ENGINE_DEBUG_PORT}/api/swagger-ui.html
-    ports:
-      - "127.0.0.1:${ENGINE_DEBUG_PORT:-8081}:8080"
-    # O healthcheck vem da imagem (curl em http://127.0.0.1:9101/health, porta de gestão do motor).
-    networks: [internal]
+    # O SQLite do motor extrai uma biblioteca nativa em /tmp e a carrega de lá: este /tmp precisa permitir exec
+    # (único ponto do compose com exec; limitado em tamanho).
+    tmpfs:
+      - /tmp:exec,mode=1777,size=64m
+    mem_limit: 1g
+    cpus: 1.5
+    # O healthcheck vem da imagem (porta de gestão 9101, /health).
 
   backend:
+    <<: *endurecido
     build:
       context: ..
       dockerfile: backend/Dockerfile
     image: telos-backend:dev
-    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
       engine:
         condition: service_healthy
     environment:
+      SPRING_PROFILES_ACTIVE: ${TELOS_PROFILE:-prod}
+      # A aplicação usa o papel de menor privilégio (telos_app, criado pela migração V2); só o Flyway usa o dono do banco.
       TELOS_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      TELOS_DB_USER: ${POSTGRES_USER}
-      TELOS_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      TELOS_DB_USER: telos_app
+      TELOS_DB_PASSWORD: ${TELOS_APP_DB_PASSWORD:?defina TELOS_APP_DB_PASSWORD em infra/.env}
+      TELOS_APP_DB_PASSWORD: ${TELOS_APP_DB_PASSWORD}
+      SPRING_FLYWAY_USER: ${POSTGRES_USER}
+      SPRING_FLYWAY_PASSWORD: ${POSTGRES_PASSWORD}
       TELOS_ENGINE_BASE_URL: http://engine:8080/api/calculadora
       TELOS_DATA_ENCRYPTION_KEY: ${TELOS_DATA_ENCRYPTION_KEY:?defina TELOS_DATA_ENCRYPTION_KEY em infra/.env}
+      TELOS_API_TOKEN: ${TELOS_API_TOKEN:?defina TELOS_API_TOKEN em infra/.env}
     ports:
       - "127.0.0.1:${TELOS_PORT:-8080}:8080"
-    networks: [internal]
+    tmpfs:
+      - /tmp
+    mem_limit: 1g
+    cpus: 1.5
 
 networks:
   internal:

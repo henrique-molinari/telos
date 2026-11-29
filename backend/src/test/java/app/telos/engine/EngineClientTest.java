@@ -126,6 +126,14 @@ class EngineClientTest {
     }
 
     @Test
+    void responseAboveTheSizeCapIsRejectedInsteadOfLoadedWhole() {
+        String huge = "{\"detail\":\"" + "x".repeat(EngineClient.MAX_RESPONSE_BYTES + 10) + "\"}";
+        handler.set(ex -> reply(ex, 200, huge, null));
+        assertThatThrownBy(() -> client.calculate(op())).isInstanceOfSatisfying(EngineException.class,
+                e -> assertThat(e.kind()).isEqualTo(Kind.INVALID_RESPONSE));
+    }
+
+    @Test
     void serverErrorBecomesFailure() {
         handler.set(ex -> reply(ex, 500, "erro interno em texto puro", null));
         assertThatThrownBy(() -> client.calculate(op())).isInstanceOfSatisfying(EngineException.class,
