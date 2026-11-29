@@ -56,6 +56,8 @@ telos:
     # Dias de guarda do histórico de simulações (0 desliga a exclusão automática).
     days: 90
   security:
+    # Chave de acesso à API (Authorization: Bearer). Obrigatória no perfil prod (mínimo de 32 caracteres).
+    api-token: ${TELOS_API_TOKEN:}
     # Chave AES-256 (base64, 32 bytes) para criptografar em repouso o histórico de simulações. Obrigatória.
     data-encryption-key: ${TELOS_DATA_ENCRYPTION_KEY:}
 
