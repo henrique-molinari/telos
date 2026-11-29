@@ -24,5 +24,5 @@ A política do projeto (LGPD) manda criptografar em repouso o que for persistido
 
 - Não é possível consultar ou filtrar o histórico por valor no SQL (aceito: o acesso é por `id`).
 - Perder a chave torna o histórico ilegível. **PASSO MANUAL:** guardar a chave em cofre e definir a rotação antes de usar dados reais.
-- A rotação de chave ainda não existe (`A VERIFICAR` em prompt futuro).
+- A rotação de chave ainda não existe (`A VERIFICAR`).
 - Custo de CPU desprezível para o volume atual.
