@@ -1,0 +1,11 @@
+# Alterações nestes caminhos exigem revisão do responsável (ative "exigir revisão de code owner" no ruleset).
+/.github/                  @henrique-molinari
+/.semgrep/                 @henrique-molinari
+/.pre-commit-config.yaml   @henrique-molinari
+/infra/                    @henrique-molinari
+/engine/                   @henrique-molinari
+Dockerfile                 @henrique-molinari
+**/Dockerfile              @henrique-molinari
+/backend/src/main/resources/db/migration/ @henrique-molinari
+/backend/pom.xml           @henrique-molinari
+/data/aliquotas/           @henrique-molinari
