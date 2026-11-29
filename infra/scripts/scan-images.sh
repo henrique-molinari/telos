@@ -10,12 +10,13 @@ GRYPE="anchore/grype@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed43
 FAIL_ON="${1:-high}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+MNT="$(cygpath -w "$TMP" 2>/dev/null || echo "$TMP")"   # caminho do Windows quando em Git Bash
 status=0
 for image in telos-backend:dev telos-engine:1.7.2 telos-postgres:17; do
   file="$TMP/$(echo "$image" | tr ':/' '__').tar"
   docker save "$image" -o "$file"
   echo "### $image"
-  MSYS_NO_PATHCONV=1 docker run --rm -v "$TMP:/imgs:ro" "$GRYPE" "docker-archive:/imgs/$(basename "$file")" \
+  MSYS_NO_PATHCONV=1 docker run --rm -v "$MNT:/imgs:ro" "$GRYPE" "docker-archive:/imgs/$(basename "$file")" \
     --only-fixed --fail-on "$FAIL_ON" || status=1
 done
 exit $status
