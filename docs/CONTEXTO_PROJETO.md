@@ -47,7 +47,7 @@ Decisão pendente: qual regime de empresa atender primeiro (Regular ou Simples N
 | Em 2027, CBS passa a ser cobrada; PIS, Cofins e IOF/Seguros são extintos; o IS entra em vigor; o IPI é reduzido a zero, com exceção da Zona Franca de Manaus | Senado Federal; Jettax |
 | Em 2033 a transição termina e ICMS e ISS são extintos | Senado Federal; Jettax |
 | IBS por ano: 10% (2029), 20% (2030), 30% (2031), 40% (2032) | Jettax (fonte secundária; `A VERIFICAR` na EC 132/2023 e na LC 214/2025) |
-| A Portaria Cotec nº 342/2026 (assinada em 12/11/2026) autorizou a publicação de três códigos-fonte da Receita no GitHub | FiscoScan |
+| A Portaria Cotec nº 342/2026 (assinada em 12/11/2026) autorizou a publicação de três códigos-fonte da Receita no GitHub | site de terceiros; texto oficial **A VERIFICAR** |
 
 `A VERIFICAR` em fonte oficial: escopo da LC 227/2026 (13/01/2026) e situação da MP 1399/2026, que, segundo noticiário, define alíquotas do IS para 2027 e precisa ser convertida em lei.
 
@@ -73,7 +73,7 @@ Pontos técnicos do motor Regime Regular, conforme o README, o CHANGELOG, o ROAD
 ### Regras de uso fixadas pela Receita
 
 - Pull requests externos **não são aceitos**; relatos vão para Issues e propostas para Discussions (`CONTRIBUTING.md`).
-- Sem garantia de suporte nem de manutenção a usuários externos; o código não tem efeito normativo ou vinculante (Portaria 342/2026, via FiscoScan; Spedy).
+- Sem garantia de suporte nem de manutenção a usuários externos; o código não tem efeito normativo ou vinculante (Portaria 342/2026, texto oficial A VERIFICAR; Spedy).
 - O motor não assina nota nem transmite a SEFAZ ou prefeitura (Spedy).
 - As vulnerabilidades devem ser reportadas de forma privada (`SECURITY.md` de cada repositório).
 
