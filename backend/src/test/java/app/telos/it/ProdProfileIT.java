@@ -10,6 +10,9 @@ import java.net.http.HttpResponse;
 import java.util.Base64;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -18,6 +21,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 /** Perfil prod ponta a ponta: chave obrigatória, documentação desligada, cabeçalhos, limite de corpo e de requisições. */
 @Tag("integration")
+@ExtendWith(OutputCaptureExtension.class)
 @ActiveProfiles("prod")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ProdProfileIT {
@@ -94,5 +98,20 @@ class ProdProfileIT {
                     .header("Authorization", "Bearer " + TOKEN).POST(HttpRequest.BodyPublishers.ofString("{}"))).statusCode();
         }
         assertThat(last).isEqualTo(429);
+    }
+
+    @Test
+    void neitherTheAccessKeyNorTheUsersValuesReachTheLogs(CapturedOutput output) throws Exception {
+        String marker = "7777.77"; // valor marcador sintético
+        String body = "{\"taxEventDate\":\"2026-06-10\",\"uf\":\"RS\",\"municipalityCode\":4314902,\"ncm\":\"10063021\","
+                + "\"cst\":\"000\",\"cClassTrib\":\"000001\",\"amount\":\"" + marker + "\",\"quantity\":\"1\",\"unit\":\"UN\"}";
+        HttpResponse<String> ok = send(req("/api/v1/simulations").header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + TOKEN).POST(HttpRequest.BodyPublishers.ofString(body)));
+        assertThat(ok.statusCode()).isEqualTo(201);
+        send(req("/api/v1/simulations").header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + TOKEN + "x").POST(HttpRequest.BodyPublishers.ofString(body)));
+        send(req("/api/v1/simulations").header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + TOKEN).POST(HttpRequest.BodyPublishers.ofString("{" + marker)));
+        assertThat(output.getAll()).doesNotContain(marker).doesNotContain(TOKEN).doesNotContain("4314902");
     }
 }
