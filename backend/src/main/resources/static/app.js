@@ -48,6 +48,14 @@ function pct(s) {
   return s === null || s === undefined ? "—" : money(s) + "%";
 }
 
+// A chave de acesso fica só em memória (nunca em localStorage, sessionStorage ou cookie).
+function authHeaders(extra) {
+  const headers = Object.assign({}, extra);
+  const token = $("apiToken").value.trim();
+  if (token) headers.Authorization = "Bearer " + token;
+  return headers;
+}
+
 function val(id) {
   return $(id).value.trim();
 }
@@ -196,7 +204,7 @@ async function submit(event) {
   try {
     const response = await fetch("/api/v1/simulations", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json, application/problem+json" },
+      headers: authHeaders({ "Content-Type": "application/json", Accept: "application/json, application/problem+json" }),
       body: JSON.stringify(buildRequest()),
     });
     let body = null;
@@ -237,7 +245,7 @@ async function loadClassifications() {
   try {
     const date = val("taxEventDate");
     if (!date) return;
-    const r = await fetch("/api/v1/engine/classifications?date=" + encodeURIComponent(date));
+    const r = await fetch("/api/v1/engine/classifications?date=" + encodeURIComponent(date), { headers: authHeaders({}) });
     if (!r.ok) return;
     const list = await r.json();
     const cst = $("cstList");
@@ -262,6 +270,7 @@ async function loadClassifications() {
 $("form").addEventListener("submit", submit);
 $("kind").addEventListener("change", updateKind);
 $("taxEventDate").addEventListener("change", loadClassifications);
+$("apiToken").addEventListener("change", loadClassifications);
 updateKind();
 loadNotice();
 loadClassifications();
