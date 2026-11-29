@@ -16,3 +16,7 @@ updates:
     directory: /engine
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+  - package-ecosystem: docker
+    directory: /infra/postgres
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
