@@ -13,7 +13,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -33,6 +32,8 @@ public class EngineClient {
     private static final String VERSION_PATH = "/dados-abertos/versao";
     private static final String CST_PATH = "/dados-abertos/situacoes-tributarias/cbs-ibs";
     private static final String WARNING_HEADER = "x-warning-dados-simulados";
+    /** Teto do corpo lido do motor: a resposta nunca é carregada inteira sem limite na memória. */
+    static final int MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
 
     private final RestClient client;
     private final JsonMapper mapper;
@@ -52,9 +53,7 @@ public class EngineClient {
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
                 .body(operation)
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, (req, res) -> { })
-                .toEntity(byte[].class));
+                .exchange(EngineClient::readCapped));
 
         int status = response.getStatusCode().value();
         if (status == 200) {
@@ -78,9 +77,7 @@ public class EngineClient {
         ResponseEntity<byte[]> response = exchange(() -> client.get()
                 .uri(VERSION_PATH)
                 .accept(MediaType.APPLICATION_JSON)
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, (req, res) -> { })
-                .toEntity(byte[].class));
+                .exchange(EngineClient::readCapped));
         if (response.getStatusCode().value() != 200) {
             throw mapError(response.getStatusCode().value(), response.getBody());
         }
@@ -97,9 +94,7 @@ public class EngineClient {
         ResponseEntity<byte[]> response = exchange(() -> client.get()
                 .uri(uri -> uri.path(CST_PATH).queryParam("data", date.toString()).build())
                 .accept(MediaType.APPLICATION_JSON)
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, (req, res) -> { })
-                .toEntity(byte[].class));
+                .exchange(EngineClient::readCapped));
         if (response.getStatusCode().value() != 200) {
             throw mapError(response.getStatusCode().value(), response.getBody());
         }
@@ -124,6 +119,15 @@ public class EngineClient {
     }
 
     // ---- internos ----
+
+    private static ResponseEntity<byte[]> readCapped(org.springframework.http.HttpRequest request,
+            RestClient.RequestHeadersSpec.ConvertibleClientHttpResponse response) throws java.io.IOException {
+        byte[] body = response.getBody().readNBytes(MAX_RESPONSE_BYTES + 1);
+        if (body.length > MAX_RESPONSE_BYTES) {
+            throw new EngineException(Kind.INVALID_RESPONSE, "A resposta do motor excede o limite de tamanho.", null);
+        }
+        return ResponseEntity.status(response.getStatusCode()).headers(response.getHeaders()).body(body);
+    }
 
     private ResponseEntity<byte[]> exchange(java.util.function.Supplier<ResponseEntity<byte[]>> call) {
         try {
