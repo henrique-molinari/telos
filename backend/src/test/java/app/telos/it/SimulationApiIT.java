@@ -164,7 +164,8 @@ class SimulationApiIT {
     void metadataEndpoints() throws Exception {
         Reply health = get("/api/v1/health");
         assertThat(health.status()).isEqualTo(200);
-        assertThat(health.body().get("engine").asString()).isEqualTo("UP");
+        assertThat(health.body().get("status").asString()).isEqualTo("UP");
+        assertThat(health.body().has("engine")).isFalse();
         assertThat(get("/api/v1/engine/version").body().get("version").asString()).isEqualTo("1.7.2");
         assertThat(get("/api/v1/assumptions?year=2026").body().get("origin").asString()).isEqualTo("ENGINE");
         assertThat(get("/api/v1/assumptions?year=2027").body().get("origin").asString()).isEqualTo("NONE");
