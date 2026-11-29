@@ -71,7 +71,7 @@ Hoje, responder isso exige planilhas, consultorias e muito jargão. A Telos apoi
 - Rótulo **SIMULAÇÃO** em tudo que usa alíquotas informadas ou de 2027 em diante.
 - Histórico de simulações no PostgreSQL, **cifrado em repouso** (AES-256-GCM).
 - Página web única em português, sem framework e sem etapa de build.
-- API REST com erros em *Problem Details* (RFC 9457) e OpenAPI/Swagger.
+- API REST com erros em *Problem Details* (RFC 9457) e OpenAPI/Swagger (este último só no perfil de desenvolvimento).
 
 ## 🚀 Início rápido
 
@@ -83,11 +83,13 @@ Hoje, responder isso exige planilhas, consultorias e muito jargão. A Telos apoi
 cp infra/.env.example infra/.env
 ```
 
-Edite `infra/.env` e preencha `POSTGRES_PASSWORD` e `TELOS_DATA_ENCRYPTION_KEY`:
+Edite `infra/.env` e preencha as quatro variáveis secretas:
 
 ```bash
-openssl rand -base64 24   # senha do banco
-openssl rand -base64 32   # chave AES-256 do histórico (guarde-a em local seguro)
+openssl rand -hex 24      # POSTGRES_PASSWORD (senha do dono do banco, usada só pela migração)
+openssl rand -hex 24      # TELOS_APP_DB_PASSWORD (senha do papel de menor privilégio da aplicação)
+openssl rand -base64 32   # TELOS_DATA_ENCRYPTION_KEY (chave AES-256 do histórico; guarde-a em local seguro)
+openssl rand -hex 32      # TELOS_API_TOKEN (chave de acesso à API, obrigatória no perfil prod)
 ```
 
 **2. Suba tudo** (PostgreSQL, motor oficial e backend):
@@ -103,15 +105,20 @@ Quando os três serviços estiverem `healthy`:
 |---|---|
 | Página de simulação | http://127.0.0.1:8080/ |
 | API da Telos (saúde) | http://127.0.0.1:8080/api/v1/health |
-| Swagger da Telos | http://127.0.0.1:8080/api/v1/docs |
-| Swagger do motor (depuração) | http://127.0.0.1:8081/api/swagger-ui.html |
 
-As portas são publicadas apenas em `127.0.0.1`. O PostgreSQL não é publicado.
+Só o backend é publicado, e apenas em `127.0.0.1`. O PostgreSQL e o motor ficam na rede interna do Docker. O perfil padrão é `prod`: a API exige a chave de acesso (`Authorization: Bearer`) e o Swagger fica desligado. Na página, informe a chave no campo "Chave de acesso".
+
+**Desenvolvimento** (Swagger da Telos em `/api/v1/docs` e Swagger do motor em `http://127.0.0.1:8081/api/swagger-ui.html`):
+
+```bash
+docker compose --env-file infra/.env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up -d --build
+```
 
 **3. Faça uma simulação:**
 
 ```bash
 curl -X POST http://127.0.0.1:8080/api/v1/simulations \
+  -H "Authorization: Bearer $TELOS_API_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "taxEventDate": "2026-06-10",
@@ -239,11 +246,16 @@ Todas as variáveis ficam em `infra/.env`, que **nunca é versionado**. O modelo
 | Variável | Obrigatória | Para que serve |
 |---|---|---|
 | `POSTGRES_DB`, `POSTGRES_USER` | sim | Banco de dados |
-| `POSTGRES_PASSWORD` | sim | Senha do banco |
+| `POSTGRES_PASSWORD` | sim | Senha do dono do banco (usada só pela migração) |
+| `TELOS_APP_DB_PASSWORD` | sim | Senha do papel `telos_app` (mínimo de 16 caracteres, só `[A-Za-z0-9+/=_.-]`) |
 | `TELOS_DATA_ENCRYPTION_KEY` | sim | Chave AES-256 (32 bytes em base64) do histórico |
+| `TELOS_API_TOKEN` | sim | Chave de acesso à API (mínimo de 32 caracteres) |
+| `TELOS_PROFILE` | não | `prod` (padrão) ou `dev` |
 | `TELOS_PORT` | não | Porta local do backend (padrão 8080) |
 | `ENGINE_TAG`, `ENGINE_COMMIT` | não | Tag e commit do motor, conferidos no build |
-| `ENGINE_DEBUG_PORT` | não | Porta local de depuração do motor (padrão 8081) |
+| `ENGINE_DEBUG_PORT` | não | Porta de depuração do motor (só com `docker-compose.dev.yml`; padrão 8081) |
+
+Propriedades da aplicação, sem variável dedicada: `telos.retention.days` (padrão 90, `0` desliga), `telos.security.read-per-minute` (240) e `telos.security.write-per-minute` (30). Rotação da chave de criptografia, backup e restauração: [`docs/OPERACAO.md`](docs/OPERACAO.md).
 
 ## 🧪 Testes
 
@@ -274,11 +286,25 @@ As decisões de arquitetura estão em [`docs/decisoes/`](docs/decisoes/) e as li
 ## 🔒 Segurança e privacidade
 
 - Dados de empresas (CNPJ, faturamento, notas, preços) são tratados como **sensíveis**; use sempre dados sintéticos em testes e exemplos.
-- Histórico cifrado em repouso com AES-256-GCM ([ADR-0005](docs/decisoes/ADR-0005-criptografia-em-repouso-do-historico.md)); logs não registram o conteúdo da operação.
-- SQL sempre parametrizado, limite de tamanho de corpo (16 KB), CORS fechado (mesma origem) e cabeçalhos de segurança, incluindo CSP restritiva.
-- Segredos e variáveis de ambiente **nunca** vão para o repositório.
+- Histórico cifrado em repouso com AES-256-GCM, com identificador de chave, contexto autenticado por linha e coluna e rotação ([ADR-0005](docs/decisoes/ADR-0005-criptografia-em-repouso-do-historico.md), [ADR-0007](docs/decisoes/ADR-0007-controles-de-seguranca-da-api-e-do-banco.md)); logs não registram o conteúdo da operação.
+- API com chave de acesso obrigatória em produção, limite de requisições por endereço, limite real de corpo (16 KB, inclusive em transferência em pedaços), CORS fechado e cabeçalhos de segurança (CSP restritiva, `no-store` na API).
+- SQL sempre parametrizado; a aplicação usa um papel de banco sem DROP, ALTER nem criação de objetos, com `statement_timeout`.
+- Contêineres não-root, sistema de arquivos somente leitura, sem capacidades, imagens fixadas por digest.
+- Retenção de 90 dias do histórico, backup cifrado com restauração testada ([`docs/OPERACAO.md`](docs/OPERACAO.md)); inventário de dados em [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md) e plano de incidente em [`docs/INCIDENTES.md`](docs/INCIDENTES.md).
+- Segredos e variáveis de ambiente **nunca** vão para o repositório; todo PR passa por varredura de segredos, SAST, dependências e workflows.
 - Sem telemetria nem envio de dados a terceiros.
-- Vulnerabilidades do motor oficial devem ser reportadas de forma privada, pelo `SECURITY.md` do repositório dele.
+- Para reportar uma vulnerabilidade da Telos, veja [`SECURITY.md`](SECURITY.md). As do motor oficial devem ser reportadas ao repositório dele.
+
+**Fim de suporte dos componentes** (consultado no [endoflife.date](https://endoflife.date) em 29/11/2026):
+
+| Componente | Versão | Fim de suporte |
+|---|---|---|
+| Spring Boot | 4.1 | **31/07/2027** (planejar a atualização para a linha seguinte) |
+| Eclipse Temurin (Java) | 25 | 30/09/2033 |
+| PostgreSQL | 17 | 08/11/2029 |
+| Ubuntu (base das imagens) | 24.04 | 31/05/2029 |
+
+O que ainda é manual e precisa de decisão humana: cofre de segredos para as chaves, TLS entre os serviços em implantação com mais de um host e contas de usuário com dono do dado (ver ADR-0007).
 
 ## 🤝 Fluxo de contribuição
 
@@ -321,4 +347,4 @@ O motor de cálculo é de titularidade da Receita Federal do Brasil, licenciado 
 
 - Senado Federal, [Novos tributos começam a ser testados em 2026 e transição vai até 2033](https://www12.senado.leg.br/noticias/materias/2024/12/16/novos-tributos-comecam-a-ser-testados-em-2026-e-transicao-vai-ate-2033)
 - Receita Federal, motores de cálculo: [Regime Regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) e [Simples Nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional)
-- FiscoScan, [Portaria RFB (Cotec) nº 342/2026](https://www.fiscoscan.com.br/norma/portaria-rfb-342-2026)
+- Portaria RFB (Cotec) nº 342/2026: texto oficial **A VERIFICAR** (a referência anterior era de um site de terceiros)
