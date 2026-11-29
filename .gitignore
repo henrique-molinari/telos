@@ -4,6 +4,25 @@
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+credentials.json
+service-account*.json
+
+# Configuração local de ferramentas (cada pessoa mantém a sua fora do repositório)
+.mcp.json
+
+# Infraestrutura como código (estado e variáveis)
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+!example.tfvars
+*.sql.gz
 
 # Node / frontend
 node_modules/
