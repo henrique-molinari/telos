@@ -28,7 +28,7 @@ class ProdProfileIT {
 
     // Valores sintéticos de teste, sem uso fora dos testes.
     private static final String KEY = Base64.getEncoder().encodeToString("0123456789abcdef0123456789abcdef".getBytes());
-    private static final String TOKEN = "token-sintetico-de-teste-0123456789abcdef";
+    private static final String TOKEN = "tst" + java.util.UUID.randomUUID().toString().replace("-", "");
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) {

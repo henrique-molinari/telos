@@ -23,7 +23,7 @@ final class TestInfra {
     static final String DEFAULT_ENGINE_IMAGE = "telos-engine:1.7.2";
 
     /** Senha SINTÉTICA do papel telos_app, só para os testes. */
-    static final String APP_PASSWORD = "senha-sintetica-de-teste-0123456789";
+    static final String APP_PASSWORD = "tst" + java.util.UUID.randomUUID().toString().replace("-", "");
 
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
     static final GenericContainer<?> ENGINE = newEngine();

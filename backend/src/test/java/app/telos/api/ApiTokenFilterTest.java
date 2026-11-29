@@ -11,7 +11,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 class ApiTokenFilterTest {
 
     // Valor sintético de teste, sem uso fora dos testes.
-    private static final String TOKEN = "teste-sintetico-0123456789-abcdefghij";
+    private static final String TOKEN = "tst" + java.util.UUID.randomUUID().toString().replace("-", "");
 
     private static ApiTokenFilter filter(String token, boolean require) {
         return new ApiTokenFilter(new ApiSecurityProperties(token, require, 240, 30));
