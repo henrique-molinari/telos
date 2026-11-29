@@ -17,7 +17,11 @@ COPY backend/src src
 RUN ./mvnw -B -q -DskipTests package
 
 FROM eclipse-temurin:25-jre-noble@sha256:f3dd0838e69b881cc382237d5901e74ae3705b1056ad964b2e0e523b174fef99
-RUN useradd --system --uid 10002 --no-create-home --shell /usr/sbin/nologin telos
+# Atualiza só o pacote do sistema com correção publicada (a imagem base ainda traz a versão antiga).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends --only-upgrade libexpat1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 10002 --no-create-home --shell /usr/sbin/nologin telos
 WORKDIR /app
 COPY --from=build /build/backend/target/telos-backend.jar /app/telos-backend.jar
 COPY data/aliquotas /app/data/aliquotas

@@ -20,7 +20,8 @@ RUN git clone --branch "${ENGINE_TAG}" --depth 1 "${ENGINE_REPO}" . \
 RUN mkdir -p ./calculadora/db \
  && ./mvnw flyway:migrate -Dflyway.configFiles=./flyway/flyway-pro.conf --batch-mode --errors
 # Os testes do motor (de terceiros) não rodam no build da imagem; a Telos valida o motor com testes golden próprios.
-RUN ./mvnw clean package -DskipTests --batch-mode \
+# Tomcat 11.0.27 e spring-retry 2.0.12 do motor têm falhas corrigidas (11.0.29 e 2.0.13): as propriedades do BOM do Spring Boot são sobrescritas no build.
+RUN ./mvnw clean package -DskipTests --batch-mode -Dtomcat.version=11.0.29 -Dspring-retry.version=2.0.13 \
  && ls -l target/api-regime-geral.jar calculadora/db/calculadora-pro.db
 
 FROM eclipse-temurin:25-jre-noble@sha256:f3dd0838e69b881cc382237d5901e74ae3705b1056ad964b2e0e523b174fef99
@@ -29,7 +30,11 @@ LABEL org.opencontainers.image.title="telos-engine" \
       org.opencontainers.image.description="Motor oficial da Receita Federal (Regime Regular) empacotado pela Telos" \
       org.opencontainers.image.licenses="MIT" \
       br.telos.engine.tag="${ENGINE_TAG}"
-RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin engine
+# Atualiza só o pacote do sistema com correção publicada (a imagem base ainda traz a versão antiga).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends --only-upgrade libexpat1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin engine
 WORKDIR /app
 COPY --from=build /build/target/api-regime-geral.jar /app/api-regime-geral.jar
 COPY --from=build /build/calculadora/db/calculadora-pro.db /app/calculadora/db/calculadora-pro.db
