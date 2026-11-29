@@ -46,14 +46,11 @@ public class MetaController {
     }
 
     @GetMapping("/health")
-    @Operation(summary = "Saúde do backend (banco) e informação sobre o motor")
+    @Operation(summary = "Saúde do backend (só o estado geral, sem detalhes dos componentes)")
     public ResponseEntity<Map<String, Object>> health() {
-        Map<String, Object> body = new LinkedHashMap<>();
         boolean dbUp = databaseUp();
-        body.put("status", dbUp ? "UP" : "DOWN");
-        body.put("database", dbUp ? "UP" : "DOWN");
-        body.put("engine", engineUp() ? "UP" : "DOWN");
-        return ResponseEntity.status(dbUp ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE).body(body);
+        return ResponseEntity.status(dbUp ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("status", dbUp ? "UP" : "DOWN"));
     }
 
     @GetMapping("/legal-notice")
@@ -137,15 +134,6 @@ public class MetaController {
         try (var c = dataSource.getConnection()) {
             return c.isValid(2);
         } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private boolean engineUp() {
-        try {
-            engine.version();
-            return true;
-        } catch (EngineException e) {
             return false;
         }
     }
