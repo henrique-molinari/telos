@@ -8,7 +8,7 @@
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-red)
 ![Foco](https://img.shields.io/badge/foco-CBS%20%C2%B7%20IBS%20%C2%B7%20IS-1f6feb)
 
-*Do grego* télos*: finalidade, objetivo.*
+*Do grego* télos: *finalidade, objetivo*.
 
 </div>
 
