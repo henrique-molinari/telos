@@ -23,6 +23,8 @@ Simulação de **CBS**, **IBS** e **Imposto Seletivo** calculada pelo motor ofic
 
 *Do grego* télos*: finalidade, objetivo.*
 
+<a href="https://telos.guaxim.com"><img src="https://img.shields.io/badge/ACESSAR%20O%20SITE-telos.guaxim.com-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Acessar o site da Telos"></a>
+
 [Início rápido](#-início-rápido) · [API](#-api) · [Arquitetura](#-arquitetura) · [Premissas de alíquotas](#-premissas-de-alíquotas) · [Fluxo de contribuição](#-fluxo-de-contribuição)
 
 </div>
