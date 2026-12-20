@@ -1,0 +1,11 @@
+# Acréscimos SÓ para desenvolvimento local. Não use em produção.
+#   docker compose --env-file infra/.env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up --build
+# Liga o perfil dev (Swagger e OpenAPI do backend) e publica, só em 127.0.0.1, a porta de depuração do motor.
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+  engine:
+    # Swagger do motor em http://127.0.0.1:${ENGINE_DEBUG_PORT}/api/swagger-ui.html
+    ports:
+      - "127.0.0.1:${ENGINE_DEBUG_PORT:-8081}:8080"

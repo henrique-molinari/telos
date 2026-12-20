@@ -1,0 +1,10 @@
+# Perfil de produção: documentação interativa desligada e chave de acesso obrigatória.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+telos:
+  security:
+    require-api-token: true

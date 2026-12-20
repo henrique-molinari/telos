@@ -1,6 +1,6 @@
 # ADR-0001: Stack inicial
 
-- **Status:** backend aceito (Java); frontend e banco de dados seguem como proposta
+- **Status:** backend aceito (Java); banco PostgreSQL confirmado na prática; frontend desta fase alterado (ver Atualização de 23/11/2026)
 - **Data:** 23/11/2026
 
 ## Contexto
@@ -10,12 +10,20 @@ A Telos precisa de uma API que fale com o motor oficial da Receita (API REST em 
 ## Decisão
 
 - Backend: **Java 25 com Spring Boot**, build com Maven.
-- Frontend: React com TypeScript (Vite). *(proposta)*
-- Banco de dados: PostgreSQL, migrações com Flyway. *(proposta)*
+- Frontend: ~~React com TypeScript (Vite)~~ **alterado, ver Atualização**.
+- Banco de dados: PostgreSQL, migrações com Flyway. *(em uso)*
 - Ambiente: Docker Compose.
 - Testes do backend: JUnit contra PostgreSQL real (Testcontainers) e contra o motor oficial em contêiner.
 
-A versão do Spring Boot segue a mesma linha do motor oficial e é confirmada no marco M0.
+A versão do Spring Boot segue a mesma linha do motor oficial.
+
+## Atualização de 23/11/2026
+
+- **Spring Boot 4.1.3** (última 4.1.x no Maven Central em 23/11/2026; o motor usa 4.1.2, mesma linha). Java 25 (Eclipse Temurin 25.0.5). Maven pelo Maven Wrapper. A 4.2.0 existe, mas foi preterida para manter a linha do motor.
+- **Frontend desta fase:** uma única página estática (`index.html`, `app.js`, `style.css`) servida pelo próprio backend, sem framework, sem CDN e sem etapa de build. Motivo: o foco da fase é o backend e a primeira simulação de ponta a ponta; o custo de uma toolchain Node e de CORS não se justifica ainda. **React com TypeScript fica adiado**: será reavaliado quando houver telas além do formulário de um item (cenários, preço, caixa). A pasta `frontend/` não foi criada.
+- Banco: PostgreSQL 17 (imagem `postgres:17-alpine`), Flyway 12.4.0, tabela `simulation` com colunas cifradas pela aplicação (ADR-0005).
+- Testes: JUnit 6 e Testcontainers 2.0.5 contra PostgreSQL e o motor reais em contêiner, em `./mvnw verify`.
+- Organização do backend: ADR-0004.
 
 ## Motivos
 

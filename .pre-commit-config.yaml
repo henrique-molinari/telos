@@ -1,0 +1,31 @@
+# .pre-commit-config.yaml  ->  pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # frozen: v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: check-yaml
+  - repo: local
+    hooks:
+      - id: semgrep
+        name: semgrep (seguranca)
+        entry: >-
+          semgrep scan --config p/default --config .semgrep/
+          --error --metrics=off
+        language: system
+        pass_filenames: false
+      - id: arquivos-proibidos
+        name: arquivos que nunca podem ser versionados
+        entry: "Arquivo proibido (segredo ou configuracao local)"
+        language: fail
+        files: >-
+          (?x)(^|/)(settings\.local\.json
+          |\.env(\.(?!example$)[^/]*)?
+          |[^/]*\.(pem|key|p12|pfx|jks|keystore)
+          |id_(rsa|ed25519|ecdsa))$
