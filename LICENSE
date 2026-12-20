@@ -1,14 +1,17 @@
 LICENÇA PROPRIETÁRIA — TELOS
 
-Copyright (c) 2026 Henrique Molinari. Todos os direitos reservados.
+Copyright (c) 2026 Guaxim. Todos os direitos reservados.
 All rights reserved.
 
 1. TITULARIDADE
 O software "Telos" (o "Software"), incluindo código-fonte, código-objeto,
 documentação, modelos de dados, textos, interface, identidade visual,
-logotipos e o nome "Telos", é de propriedade exclusiva de Henrique Molinari
-(o "Titular") e é protegido pela legislação brasileira, em especial pelas
+logotipos e o nome "Telos", é de propriedade exclusiva da Guaxim (o
+"Titular") e é protegido pela legislação brasileira, em especial pelas
 Leis nº 9.609/1998 e nº 9.610/1998, e por tratados internacionais.
+
+A totalidade dos direitos sobre o Software pertence a Henrique Molinari e a
+João Augusto de Freitas, que os detêm em conjunto, por meio da Guaxim.
 
 2. NENHUMA LICENÇA CONCEDIDA
 Este repositório NÃO é software livre nem de código aberto. Nada neste
@@ -73,17 +76,20 @@ sanções civis, administrativas e penais cabíveis.
 
 11. LEI APLICÁVEL E FORO
 Esta licença é regida pelas leis da República Federativa do Brasil. Fica
-eleito o foro da comarca do domicílio do Titular para dirimir controvérsias,
+eleito o foro da comarca da sede do Titular para dirimir controvérsias,
 ressalvadas as hipóteses em que a lei determine foro diverso.
 
 12. CONTATO PARA AUTORIZAÇÕES
-Pedidos de autorização ou de licenciamento comercial devem ser feitos ao
-Titular pelo seu perfil no GitHub.
+Pedidos de autorização ou de licenciamento comercial devem ser feitos à
+Guaxim, por meio de Henrique Molinari ou de João Augusto de Freitas, pelos
+respectivos perfis no GitHub.
 
 ---
 ENGLISH NOTICE
-Telos is proprietary software. Copyright (c) 2026 Henrique Molinari. All rights
-reserved. No license is granted to use, copy, modify, distribute, host or
+Telos is proprietary software. Copyright (c) 2026 Guaxim. All rights
+reserved. All rights in the software are jointly held by Henrique Molinari and
+João Augusto de Freitas, through Guaxim. No license is granted to use, copy,
+modify, distribute, host or
 otherwise exploit this software, in whole or in part, without prior written
 permission from the copyright holder. Third-party components remain under their
 own licenses. See the sections above (in Portuguese) for the full terms, which
