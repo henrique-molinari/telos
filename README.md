@@ -16,12 +16,14 @@ Simulação de **CBS**, **IBS** e **Imposto Seletivo** calculada pelo motor ofic
 
 ![Status](https://img.shields.io/badge/status-pr%C3%A9--alpha-ff5b37?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker%20Compose-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-1d2733?style=for-the-badge)
 
 *Do grego* télos*: finalidade, objetivo.*
+
+<a href="https://telos.guaxim.com"><img src="https://img.shields.io/badge/ACESSAR%20O%20SITE-telos.guaxim.com-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Acessar o site da Telos"></a>
 
 [Início rápido](#-início-rápido) · [API](#-api) · [Arquitetura](#-arquitetura) · [Premissas de alíquotas](#-premissas-de-alíquotas) · [Fluxo de contribuição](#-fluxo-de-contribuição)
 
