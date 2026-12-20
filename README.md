@@ -347,7 +347,9 @@ A Telos fornece **estimativas** com finalidade informativa, calculadas com o mot
 
 ## 📄 Licença
 
-**Software proprietário. Todos os direitos reservados** © 2026 Henrique Molinari. Este repositório não é de código aberto: nenhum uso, cópia, modificação ou distribuição é permitido sem autorização prévia e por escrito. Os componentes de terceiros mantêm suas próprias licenças. Veja o arquivo [`LICENSE`](LICENSE).
+**Software proprietário. Todos os direitos reservados** © 2026 Guaxim. Este repositório não é de código aberto: nenhum uso, cópia, modificação ou distribuição é permitido sem autorização prévia e por escrito. Os componentes de terceiros mantêm suas próprias licenças. Veja o arquivo [`LICENSE`](LICENSE).
+
+Titularidade: Guaxim, cujos direitos pertencem a Henrique Molinari e a João Augusto de Freitas.
 
 O motor de cálculo é de titularidade da Receita Federal do Brasil, licenciado sob MIT.
 
