@@ -60,7 +60,7 @@ public class ApiTokenFilter extends OncePerRequestFilter {
         boolean ok = header != null && header.regionMatches(true, 0, "Bearer ", 0, 7)
                 && MessageDigest.isEqual(sha256(header.substring(7).trim()), expected);
         if (!ok) {
-            log.warn("Requisição sem credencial válida recusada em {} {}", request.getMethod(), request.getRequestURI());
+            log.warn("Requisição sem credencial válida recusada em {} {}", LogSafe.clean(request.getMethod()), LogSafe.clean(request.getRequestURI()));
             response.setHeader("WWW-Authenticate", "Bearer");
             ProblemResponses.write(response, 401, "NAO_AUTENTICADO", "Não autenticado",
                     "Informe a chave de acesso no cabeçalho Authorization (Bearer).");
