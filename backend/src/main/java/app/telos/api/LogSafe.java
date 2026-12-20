@@ -13,7 +13,7 @@ final class LogSafe {
         if (value == null) {
             return "-";
         }
-        String s = value.replaceAll("[\\r\\n]", "_").replaceAll("\\p{Cntrl}", "_");
+        String s = value.replaceAll("[\r\n]", "_").replaceAll("\\p{Cntrl}", "_");
         return s.length() > MAX ? s.substring(0, MAX) + "..." : s;
     }
 }
