@@ -86,7 +86,7 @@ public class FieldCipher {
             cipher.init(Cipher.ENCRYPT_MODE, keys.get(activeId), new GCMParameterSpec(TAG_BITS, iv));
             cipher.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
             byte[] enc = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
-            byte[] out = new byte[iv.length + enc.length];
+            byte[] out = new byte[Math.addExact(iv.length, enc.length)];
             System.arraycopy(iv, 0, out, 0, iv.length);
             System.arraycopy(enc, 0, out, iv.length, enc.length);
             return PREFIX_V2 + activeId + ":" + Base64.getEncoder().encodeToString(out);

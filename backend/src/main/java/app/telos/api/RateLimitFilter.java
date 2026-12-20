@@ -71,7 +71,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (w.count() > limit) {
             long retry = Math.max(1, (w.startMs() + WINDOW_MS - now + 999) / 1000);
             response.setHeader("Retry-After", Long.toString(retry));
-            log.warn("Limite de requisições excedido em {} {}", request.getMethod(), request.getRequestURI());
+            log.warn("Limite de requisições excedido em {} {}", LogSafe.clean(request.getMethod()), LogSafe.clean(request.getRequestURI()));
             ProblemResponses.write(response, 429, "LIMITE_EXCEDIDO", "Muitas requisições",
                     "Limite de requisições excedido. Tente novamente em instantes.");
             return;
