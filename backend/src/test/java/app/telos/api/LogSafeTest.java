@@ -7,8 +7,10 @@ import org.junit.jupiter.api.Test;
 class LogSafeTest {
 
     @Test
-    void trocaQuebrasDeLinhaEControlePorUnderscore() {
-        assertThat(LogSafe.clean("/api/v1/x\r\nFORJADO\tlinha\u0007")).isEqualTo("/api/v1/x__FORJADO_linha_");
+    void substituiValorComQuebraDeLinhaOuControle() {
+        assertThat(LogSafe.clean("/api/v1/x\r\nFORJADO")).isEqualTo("[caracteres invalidos]");
+        assertThat(LogSafe.clean("/api/v1/x\u0007")).isEqualTo("[caracteres invalidos]");
+        assertThat(LogSafe.clean("/api/v1/x y")).isEqualTo("[caracteres invalidos]");
     }
 
     @Test
