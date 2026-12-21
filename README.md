@@ -78,7 +78,7 @@ Hoje, responder isso exige planilhas, consultorias e muito jargão. A Telos apoi
 - Bloqueio claro (`PREMISSA_AUSENTE`) quando não há alíquotas para o ano.
 - Rótulo **SIMULAÇÃO** em tudo que usa alíquotas informadas ou de 2027 em diante.
 - Histórico de simulações no PostgreSQL, **cifrado em repouso** (AES-256-GCM).
-- Página web única em português, sem framework e sem etapa de build.
+- Página única em português (React), com o formulário e o resultado lado a lado.
 - API REST com erros em *Problem Details* (RFC 9457) e OpenAPI/Swagger (este último só no perfil de desenvolvimento).
 
 ## 🚀 Início rápido
@@ -231,7 +231,7 @@ O motor oficial roda como serviço separado em contêiner. A Telos **não reimpl
 | Backend | Java 25, Spring Boot 4.1, Maven Wrapper |
 | Banco | PostgreSQL 17, migrações com Flyway |
 | Motor de cálculo | Motor oficial da Receita (Regime Regular), em contêiner |
-| Frontend | Página estática (HTML, CSS e JavaScript), sem framework e sem build |
+| Frontend | React, TypeScript e Vite, servido pelo backend ([ADR-0008](docs/decisoes/ADR-0008-frontend-react.md)) |
 | Infraestrutura | Docker Compose |
 
 ## 📊 Premissas de alíquotas
@@ -267,6 +267,9 @@ Propriedades da aplicação, sem variável dedicada: `telos.retention.days` (pad
 
 ## 🧪 Testes
 
+No `frontend/` (Node 24): `npm ci`, `npm test` e `npm run build`. Com o backend no ar, `npm run dev` serve a página com
+recarga e encaminha `/api` para `127.0.0.1:8080`. O build é pré-requisito do `./mvnw verify`.
+
 A partir de `backend/`, com `JAVA_HOME` apontando para o JDK 25:
 
 ```bash
@@ -280,7 +283,8 @@ Os testes de integração usam **PostgreSQL e o motor oficial reais**, em contê
 
 ```text
 telos/
-├── backend/     API em Java (Spring Boot) e página estática
+├── backend/     API em Java (Spring Boot)
+├── frontend/    Página em React (npm run dev | test | build)
 ├── engine/      Dockerfile do motor oficial da Receita
 ├── data/        Premissas de alíquotas versionadas (data/aliquotas/)
 ├── infra/       Docker Compose e .env.example

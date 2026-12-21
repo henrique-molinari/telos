@@ -60,3 +60,15 @@ O Maven Wrapper (`backend/mvnw`, `backend/.mvn/`) é do projeto Apache Maven, ge
 ## Motor oficial: bibliotecas empacotadas na imagem
 
 A imagem do motor inclui as dependências declaradas no `pom.xml` do motor (tag 1.7.2): Spring Boot 4.1.2, SQLite JDBC, Hibernate community dialects, Caffeine, springdoc 3.2.0, Micrometer e OpenTelemetry, Apache Commons JEXL, ModelMapper, Spring Retry e Lombok. **NÃO VERIFICADO:** as licenças individuais dessas bibliotecas (não foram lidas poms nem o `NOTICE` do jar do motor). Passo manual: rodar a mesma conferência de poms sobre o `pom.xml` do motor antes de distribuir a imagem.
+
+## Frontend (npm, `frontend/package-lock.json`, conferido em 21/12/2026)
+
+| Pacote | Uso | Licença |
+|---|---|---|
+| react, react-dom (e scheduler) | execução | MIT |
+| vite, vitest, @types/react, @types/react-dom | só build e teste | MIT |
+| typescript | só build | Apache-2.0 |
+
+Transitivas no lockfile: MIT, Apache-2.0, ISC (`picocolors`) e BSD-3-Clause (`source-map-js`).
+
+A lista de municípios vem da API de localidades do IBGE (ver `frontend/public/municipios/FONTE.txt`).

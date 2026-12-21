@@ -1,0 +1,1 @@
+Fonte: API de localidades do IBGE (https://servicodados.ibge.gov.br/api/v1/localidades/municipios), consultada em 21/12/2026. Um arquivo por UF: [código, nome].
