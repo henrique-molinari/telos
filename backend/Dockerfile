@@ -1,5 +1,12 @@
-# Backend da Telos. Contexto de build: raiz do repositório (precisa de backend/, docs/AVISO_LEGAL.md e data/aliquotas/).
+# Backend da Telos. Contexto de build: raiz do repositório (precisa de backend/, frontend/, docs/AVISO_LEGAL.md e data/aliquotas/).
 # Imagens base fixadas por digest (atualizadas pelo Dependabot); a imagem final não leva curl nem ferramentas de build.
+
+FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS web
+WORKDIR /web
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
 
 FROM eclipse-temurin:25-jdk-noble@sha256:4ddc1a8bdaf283421df5487411aff10b797ccf1e06a339041005114c8f489b5c AS build
 RUN apt-get update \
@@ -14,6 +21,7 @@ COPY backend/mvnw backend/pom.xml ./
 COPY docs/AVISO_LEGAL.md ../docs/AVISO_LEGAL.md
 RUN ./mvnw -B -q dependency:go-offline
 COPY backend/src src
+COPY --from=web /web/dist ../frontend/dist
 RUN ./mvnw -B -q -DskipTests package
 
 FROM eclipse-temurin:25-jre-noble@sha256:f3dd0838e69b881cc382237d5901e74ae3705b1056ad964b2e0e523b174fef99

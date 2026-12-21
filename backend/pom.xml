@@ -99,6 +99,11 @@
         </includes>
         <targetPath>legal</targetPath>
       </resource>
+      <!-- Frontend (ADR-0008): rode `npm run build` em frontend/ antes de empacotar ou de `mvnw verify`. -->
+      <resource>
+        <directory>../frontend/dist</directory>
+        <targetPath>static</targetPath>
+      </resource>
     </resources>
     <plugins>
       <plugin>
