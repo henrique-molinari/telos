@@ -22,7 +22,10 @@ export const asksRates = (f: Form, origin: RateOrigin) => origin === "NONE" || (
 export function validate(f: Form, origin: RateOrigin): Errors {
   const e: Errors = {};
   const need = (k: Field, ok: boolean, msg: string) => { if (!ok) e[k] = msg; };
-  const digits = (k: Field, n: number) => need(k, new RegExp(`^\\d{${n}}$`).test(String(f[k]).trim()), `Informe ${n} dígitos.`);
+  const digits = (k: Field, n: number) => {
+    const v = String(f[k]).trim();
+    need(k, v.length === n && /^\d+$/.test(v), `Informe ${n} dígitos.`);
+  };
   const amount = (k: Field, required: boolean) => {
     const v = String(f[k]).trim();
     if (!v) { if (required) e[k] = "Preencha este campo."; return; }

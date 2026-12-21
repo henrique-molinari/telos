@@ -12,7 +12,7 @@ export function parseAmount(text: string): string | null {
 
 /** Percentual de 0 a 100: aqui o ponto é sempre decimal. */
 export function parseRate(text: string): string | null {
-  const s = text.trim().replace("%", "").trim().replace(",", ".");
+  const s = text.trim().replace(/%$/, "").trim().replace(/,/g, ".");
   return DECIMAL.test(s) && Number(s) <= 100 ? s : null;
 }
 
